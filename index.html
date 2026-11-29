@@ -565,6 +565,20 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .kdeco:has(.onode:hover), .kdeco:has(.onode:focus-visible) { opacity:.65; }
 .kdeco .olab { display:block; opacity:0; transition:opacity .2s; }
 .kdeco .onode:hover .olab, .kdeco .onode:focus-visible .olab { opacity:1; }
+
+/* focus swap */
+.kfront, .kdeco { transition:opacity .3s; }
+.orbgo { margin-top:14px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.4); color:#fff; font:600 13.5px var(--sans); border-radius:999px; padding:6px 16px; cursor:pointer; }
+.orbgo:hover, .orbgo:focus-visible { background:rgba(255,255,255,.22); }
+.kfront .orbgo { pointer-events:auto; }
+.kdeco .onode { cursor:pointer; }
+.khero.orbmode .kfront { opacity:.07; filter:blur(2px); }
+.khero.orbmode .kfront, .khero.orbmode .kfront * { pointer-events:none !important; }
+.khero.orbmode .kdeco { opacity:1; z-index:3; }
+.khero.orbmode .kdeco .olab { opacity:1; }
+.kv .khero.orbmode .kdeco .ocenter { display:block; }
+.orbback { display:none; position:absolute; left:50%; bottom:6px; transform:translateX(-50%); z-index:4; background:#fff; color:#0b2f7a; border:0; font:700 14px var(--sans); border-radius:999px; padding:8px 18px; cursor:pointer; box-shadow:0 8px 20px rgba(6,24,74,.3); }
+.khero.orbmode .orbback { display:block; }
 </style>
 </head>
 <body>
@@ -644,6 +658,17 @@ function helixH() {
     if (x % 16 === 0) h += `<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="#bfe3ff" stroke-opacity=".28" stroke-width="1.5"/>`; }
   return `<svg class="khelix" viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hxf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity="1"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="hxm"><rect width="640" height="120" fill="url(#hxf)"/></mask></defs><g mask="url(#hxm)">${h}<path d="${p1}" stroke="#d7efff" stroke-opacity=".55" stroke-width="2.2" fill="none"/><path d="${p2}" stroke="#d7efff" stroke-opacity=".38" stroke-width="2.2" fill="none"/></g></svg>`;
 }
+
+// focus swap: faded circles <-> search
+document.addEventListener('click', e => {
+  const h = e.target.closest('.khero'); if (!h) return;
+  if (e.target.closest('.orbgo')) { h.classList.add('orbmode'); return; }
+  if (e.target.closest('.orbback')) { h.classList.remove('orbmode'); return; }
+  const n = e.target.closest('.kdeco .onode');
+  if (!h.classList.contains('orbmode')) { if (n) { e.stopPropagation(); e.preventDefault(); h.classList.add('orbmode'); } return; }
+  if (!n) h.classList.remove('orbmode');
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.khero.orbmode').forEach(h => h.classList.remove('orbmode')); });
 function kvPattern() {
   let s = 7; const r = () => { s = (s*9301+49297)%233280; return s/233280; };
   let h = '';
@@ -668,8 +693,9 @@ function viewHome() {
     <div class="ksearch" id="search"><select id="qt"><option value="all">전체</option><option value="task">AI 과제</option><option value="tech">실험 기법</option><option value="data">데이터셋</option><option value="code">범주</option></select>
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>
+    <button class="orbgo" type="button">◎ 뒤의 동그라미로 찾기</button>
     <div id="sres"></div></div>
-    <div class="kdeco">${orbit()}</div></div>
+    <div class="kdeco">${orbit()}</div><button class="orbback" type="button">← 검색으로 돌아가기</button></div>
     ${helixH()}
     <div class="kcat"><div class="kcatx"><div class="keyb">범주로 찾기</div><h2>동그라미를 눌러 범주별 데이터를 봄</h2>
       <ul><li><b>안쪽 원</b> 실험 기법, AI 과제, 데이터셋, 신뢰도 등급</li><li><b>바깥 원</b> 생물종, 시료 유형, 질병, 조직과 장기, 연구 성격 같은 범주 축과 파일 형식</li></ul>

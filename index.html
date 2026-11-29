@@ -483,6 +483,29 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .relcode{margin-top:12px;border:2px solid #93b8f5;border-radius:10px;padding:8px 10px;background:#fff}.relch{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:14px}
 .layout>main{min-width:0}.card{min-width:0}.rel{max-width:100%;min-width:0}.relcode{overflow-x:auto}
 .relch b{margin-right:5px}
+
+/* centered search over a faded orbit */
+.khero { display:grid; place-items:center; position:relative; min-height:730px; grid-template-columns:minmax(0,1fr); }
+.kfront { position:relative; z-index:2; width:100%; max-width:720px; text-align:center; pointer-events:none; }
+.kfront > * { pointer-events:auto; }
+.kv .khero .kfront p { margin:14px auto 24px; max-width:620px; }
+.khero .ksearch { margin:0 auto; box-shadow:0 0 0 12px rgba(255,255,255,.18), 0 18px 40px rgba(6,24,74,.35); }
+.khero .hot { justify-content:center; }
+.kfront .orbnote { margin-top:16px; color:#cfe0ff; font-size:12.5px; }
+.korb { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(700px, 100%); z-index:1; opacity:.28; transition:opacity .25s; pointer-events:none; }
+.korb .onode { pointer-events:auto; }
+.korb:has(.onode:hover), .korb:has(.onode:focus-visible) { opacity:.6; }
+.korb .olab { opacity:0; transition:opacity .2s; } .korb .onode:hover .olab, .korb .onode:focus-visible .olab { opacity:1; }
+.kfront::before { content:''; position:absolute; inset:-30px 0; z-index:-1; background:radial-gradient(closest-side, rgba(9,40,120,.55), rgba(9,40,120,0)); pointer-events:none; }
+.kv .korb .orbit { max-width:none; width:100%; margin:0; }
+.kv .ob .o1 { fill:rgba(255,255,255,.04); stroke:rgba(255,255,255,.14); stroke-width:.2; }
+.kv .ob .o2 { fill:none; stroke:rgba(255,255,255,.55); stroke-width:.22; }
+.kv .ob .o3 { fill:rgba(255,255,255,.06); stroke:rgba(255,255,255,.7); stroke-width:.22; }
+.kv .ob line { stroke:rgba(255,255,255,.45); stroke-width:.2; stroke-dasharray:none; } .kv .ob line.hl { stroke:#fff; stroke-width:.4; }
+.kv .oic { background:var(--c); box-shadow:0 0 0 6px rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.75); }
+.kv .olab { background:rgba(255,255,255,.95); color:#0b2f7a; border-color:transparent; }
+.kv .ocenter { display:none; }
+@media (max-width:900px) { .khero { min-height:600px; } .kv .korb .orbit { width:100%; max-width:none; margin:0; } .korb { width:min(560px, 100%); } }
 </style>
 </head>
 <body>
@@ -535,26 +558,25 @@ const IC = {
 };
 // inner ring = 핵심, outer ring = 범주 축
 const ORB = [
-  {k:'tec', t:'실험 기법', c:'#3b5bdb', a:-130, r:21, go:'#/techs'},
-  {k:'ai',  t:'AI 과제',   c:'#7c3aed', a:-35,  r:21, go:'#/tasks'},
-  {k:'db',  t:'데이터셋',   c:'#0891b2', a:45,   r:21, go:'#/data'},
-  {k:'rel', t:'신뢰도 등급', c:'#16a34a', a:140,  r:21, fn:'grades'},
-  {k:'org', t:'1 생물종',   c:'#64748b', a:-100, r:41, fn:'axis', ax:'1'},
-  {k:'smp', t:'2 시료 유형', c:'#4f46e5', a:-55,  r:43, fn:'axis', ax:'2'},
-  {k:'dis', t:'3 질병',     c:'#dc2626', a:-5,   r:43, fn:'axis', ax:'3'},
-  {k:'tis', t:'4 조직과 장기', c:'#e11d48', a:40, r:42, fn:'axis', ax:'4'},
-  {k:'std', t:'6 연구 성격', c:'#d97706', a:95,  r:41, fn:'axis', ax:'6'},
-  {k:'fmt', t:'파일 형식',   c:'#0d9488', a:185, r:40, fn:'formats'},
+  {k:'tec', t:'실험 기법', c:'#0e57c9', a:-130, r:21, go:'#/techs'},
+  {k:'ai',  t:'AI 과제',   c:'#0e57c9', a:-35, r:21, go:'#/tasks'},
+  {k:'db',  t:'데이터셋',   c:'#0e57c9', a:45, r:21, go:'#/data'},
+  {k:'rel', t:'신뢰도 등급', c:'#0e57c9', a:140, r:21, fn:'grades'},
+  {k:'org', t:'1 생물종',   c:'#2393c7', a:-100, r:42, fn:'axis', ax:'1'},
+  {k:'smp', t:'2 시료 유형', c:'#2393c7', a:-55, r:42, fn:'axis', ax:'2'},
+  {k:'dis', t:'3 질병',     c:'#2393c7', a:-5, r:42, fn:'axis', ax:'3'},
+  {k:'tis', t:'4 조직과 장기', c:'#2393c7', a:40, r:42, fn:'axis', ax:'4'},
+  {k:'std', t:'6 연구 성격', c:'#2393c7', a:95, r:42, fn:'axis', ax:'6'},
+  {k:'fmt', t:'파일 형식',   c:'#2393c7', a:185, r:42, fn:'formats'},
 ];
 const LINKS = [['tec','ai'],['ai','db'],['db','rel'],['rel','tec'],['org','tec'],['fmt','tec'],['smp','ai'],['dis','ai'],['dis','db'],['tis','db'],['std','db'],['std','rel']];
 function orbPos(o) { const r = o.a * Math.PI / 180; return [50 + o.r * Math.cos(r), 50 + o.r * Math.sin(r)]; }
 function orbit() {
   const P = {}; ORB.forEach(o => P[o.k] = orbPos(o));
-  const lines = LINKS.map(([a,b]) => `<line data-l="${a} ${b}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('');
+  const lines = ORB.filter(o => o.r > 21).map(o => { const r = o.a * Math.PI / 180; return `<line data-l="${o.k}" x1="${50 + 21 * Math.cos(r)}" y1="${50 + 21 * Math.sin(r)}" x2="${P[o.k][0]}" y2="${P[o.k][1]}"/>`; }).join('');
   const nodes = ORB.map(o => `<button class="onode" data-k="${o.k}" style="left:${P[o.k][0]}%;top:${P[o.k][1]}%;--c:${o.c}" title="${o.t} 표 열기"><span class="oic"><svg viewBox="0 0 24 24">${IC[o.k]}</svg></span><span class="olab">${o.t}</span></button>`).join('');
-  return `<div class="orbit"><svg class="ob" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" class="o1"/><circle cx="50" cy="50" r="36" class="o2"/><circle cx="50" cy="50" r="21" class="o3"/>${lines}</svg>
-    <div class="ocenter">K-BDS<small>유전체 AI 갤러리</small></div>${nodes}
-    <span class="odot" style="left:20%;top:12%;--c:#86efac"></span><span class="odot" style="left:96%;top:66%;--c:#e11d48"></span></div>`;
+  return `<div class="orbit"><svg class="ob" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" class="o1"/><circle cx="50" cy="50" r="42" class="o2"/><circle cx="50" cy="50" r="21" class="o3"/>${lines}</svg>
+    <div class="ocenter">K-BDS<small>유전체 AI 갤러리</small></div>${nodes}</div>`;
 }
 function kvPattern() {
   let s = 7; const r = () => { s = (s*9301+49297)%233280; return s/233280; };
@@ -574,14 +596,15 @@ const KCARDS = [
 ];
 function viewHome() {
   const nIss = DB.data.reduce((a,d) => a + d.md, 0);
-  return `<section class="kvwrap"><div class="kv">${kvPattern()}<div class="kvin"><div class="khero"><div>
-    <h1>K-BDS 유전체 AI 갤러리</h1><div style="font-size:13px;color:#64748b;margin-top:4px">K-BDS 공개 데이터를 활용한 개인 시제품 (K-BDS 공식 서비스 아님)</div>
+  return `<section class="kvwrap"><div class="kv">${kvPattern()}<div class="kvin"><div class="khero"><div class="kfront">
+    <h1>K-BDS 유전체 AI 갤러리</h1><div style="font-size:13px;color:#cfe0ff;margin-top:6px">K-BDS 공개 데이터를 활용한 개인 시제품 (K-BDS 공식 서비스 아님)</div>
     <p>실험 기법, AI 과제, K-BDS 데이터를 이어서 어떤 데이터로 어떤 모델과 분석을 할 수 있는지 찾는 시제품입니다. 데이터마다 범주 번호와 신뢰도 등급을 붙여 고르기 쉽게 했습니다.</p>
     <div class="ksearch" id="search"><select id="qt"><option value="all">전체</option><option value="task">AI 과제</option><option value="tech">실험 기법</option><option value="data">데이터셋</option><option value="code">범주</option></select>
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>
+    <p class="orbnote">뒤의 동그라미를 누르면 그 범주의 표가 열림. 안쪽 원은 실험 기법, AI 과제, 데이터셋, 신뢰도 등급이고 바깥 원은 범주 축과 파일 형식임.</p>
     <div id="sres"></div></div>
-    <div>${orbit()}<p class="orbnote">동그라미를 누르면 그 범주의 표가 열림. 안쪽 원은 실험 기법, AI 과제, 데이터셋, 신뢰도 등급이고 바깥 원은 범주 축과 파일 형식임.</p></div></div>
+    <div class="korb">${orbit()}</div></div>
     <div class="kcards">${KCARDS.map(([t,d,h,ic]) => `<div class="kcard"><h3><svg viewBox="0 0 24 24">${ic}</svg>${t}</h3><p>${d}</p><a class="kgo" href="${h}">바로가기 →</a></div>`).join('')}</div>
   </div></div></section>
   <div class="wrap">

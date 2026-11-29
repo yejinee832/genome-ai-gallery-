@@ -521,6 +521,9 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .kv .ocenter { display:block; }
 .korb .orbnote { margin:6px 0 0; text-align:center; color:#dbe8ff; font-size:13px; }
 @media (max-width:900px) { .khero { grid-template-columns:minmax(0,1fr); } .kv .korb .orbit { width:calc(100% - 70px); max-width:440px; margin:10px auto 0; } }
+
+.khelix { display:block; width:100%; height:110px; margin-top:36px; pointer-events:none; }
+@media (max-width:900px) { .khelix { height:70px; margin-top:20px; } }
 </style>
 </head>
 <body>
@@ -593,10 +596,17 @@ function orbit() {
   return `<div class="orbit"><svg class="ob" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" class="o1"/><circle cx="50" cy="50" r="42" class="o2"/><circle cx="50" cy="50" r="21" class="o3"/>${lines}</svg>
     <div class="ocenter">K-BDS<small>유전체 AI 갤러리</small></div>${nodes}</div>`;
 }
+function helixH() {
+  let h = '', p1 = '', p2 = '';
+  for (let x = 0; x <= 640; x += 4) { const y1 = 60 + 34 * Math.sin(x / 42), y2 = 60 + 34 * Math.sin(x / 42 + Math.PI);
+    p1 += `${p1 ? 'L' : 'M'}${x} ${y1.toFixed(1)}`; p2 += `${p2 ? 'L' : 'M'}${x} ${y2.toFixed(1)}`;
+    if (x % 16 === 0) h += `<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="#bfe3ff" stroke-opacity=".28" stroke-width="1.5"/>`; }
+  return `<svg class="khelix" viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hxf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity="1"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="hxm"><rect width="640" height="120" fill="url(#hxf)"/></mask></defs><g mask="url(#hxm)">${h}<path d="${p1}" stroke="#d7efff" stroke-opacity=".55" stroke-width="2.2" fill="none"/><path d="${p2}" stroke="#d7efff" stroke-opacity=".38" stroke-width="2.2" fill="none"/></g></svg>`;
+}
 function kvPattern() {
   let s = 7; const r = () => { s = (s*9301+49297)%233280; return s/233280; };
   let h = '';
-  for (let i = 0; i < 2; i++) { const ox = i ? 980 : 120, sh = i ? 0 : 1.6; let p1 = '', p2 = '';
+  for (let i = 0; i < 0; i++) { const ox = i ? 980 : 120, sh = i ? 0 : 1.6; let p1 = '', p2 = '';
     for (let y = -20; y <= 640; y += 8) { const x1 = ox + 70*Math.sin(y/48+sh), x2 = ox + 70*Math.sin(y/48+sh+Math.PI); p1 += `${p1?'L':'M'}${x1} ${y}`; p2 += `${p2?'L':'M'}${x2} ${y}`;
       if (y % 24 === 0) h += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#bfe3ff" stroke-opacity=".18"/>`; }
     h += `<path d="${p1}" stroke="#d7efff" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="${p2}" stroke="#d7efff" stroke-opacity=".25" stroke-width="2" fill="none"/>`; }
@@ -617,7 +627,7 @@ function viewHome() {
     <div class="ksearch" id="search"><select id="qt"><option value="all">전체</option><option value="task">AI 과제</option><option value="tech">실험 기법</option><option value="data">데이터셋</option><option value="code">범주</option></select>
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>
-    <div id="sres"></div></div>
+    <div id="sres"></div>${helixH()}</div>
     <div class="korb">${orbit()}<p class="orbnote">동그라미를 누르면 그 범주의 표가 열림. 안쪽 원은 실험 기법, AI 과제, 데이터셋, 신뢰도 등급이고 바깥 원은 범주 축과 파일 형식임.</p></div></div>
     <div class="kcards">${KCARDS.map(([t,d,h,ic]) => `<div class="kcard"><h3><svg viewBox="0 0 24 24">${ic}</svg>${t}</h3><p>${d}</p><a class="kgo" href="${h}">바로가기 →</a></div>`).join('')}</div>
   </div></div></section>

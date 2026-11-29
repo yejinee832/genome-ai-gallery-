@@ -485,18 +485,18 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .relch b{margin-right:5px}
 
 /* centered search over a faded orbit */
-.khero { display:grid; place-items:center; position:relative; min-height:730px; grid-template-columns:minmax(0,1fr); }
+.khero { display:grid; place-items:center; position:relative; min-height:660px; grid-template-columns:minmax(0,1fr); }
 .kfront { position:relative; z-index:2; width:100%; max-width:720px; text-align:center; pointer-events:none; }
 .kfront > * { pointer-events:auto; }
 .kv .khero .kfront p { margin:14px auto 24px; max-width:620px; }
 .khero .ksearch { margin:0 auto; box-shadow:0 0 0 12px rgba(255,255,255,.18), 0 18px 40px rgba(6,24,74,.35); }
 .khero .hot { justify-content:center; }
 .kfront .orbnote { margin-top:16px; color:#cfe0ff; font-size:12.5px; }
-.korb { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(700px, 100%); z-index:1; opacity:.28; transition:opacity .25s; pointer-events:none; }
+.korb { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(660px, 100%); z-index:1; opacity:.5; transition:opacity .25s; pointer-events:none; }
 .korb .onode { pointer-events:auto; }
-.korb:has(.onode:hover), .korb:has(.onode:focus-visible) { opacity:.6; }
-.korb .olab { opacity:0; transition:opacity .2s; } .korb .onode:hover .olab, .korb .onode:focus-visible .olab { opacity:1; }
-.kfront::before { content:''; position:absolute; inset:-30px 0; z-index:-1; background:radial-gradient(closest-side, rgba(9,40,120,.55), rgba(9,40,120,0)); pointer-events:none; }
+.korb:has(.onode:hover), .korb:has(.onode:focus-visible) { opacity:.85; }
+.korb .olab { opacity:0; transition:opacity .2s; } .korb .onode:not([data-k=tec]):not([data-k=ai]):not([data-k=db]):not([data-k=rel]) .olab { opacity:.85; } .korb .onode:hover .olab, .korb .onode:focus-visible .olab { opacity:1; }
+.kfront::before { content:''; position:absolute; inset:-30px 0; z-index:-1; background:radial-gradient(closest-side, rgba(9,40,120,.7), rgba(9,40,120,0)); pointer-events:none; }
 .kv .korb .orbit { max-width:none; width:100%; margin:0; }
 .kv .ob .o1 { fill:rgba(255,255,255,.04); stroke:rgba(255,255,255,.14); stroke-width:.2; }
 .kv .ob .o2 { fill:none; stroke:rgba(255,255,255,.55); stroke-width:.22; }
@@ -506,6 +506,21 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .kv .olab { background:rgba(255,255,255,.95); color:#0b2f7a; border-color:transparent; }
 .kv .ocenter { display:none; }
 @media (max-width:900px) { .khero { min-height:600px; } .kv .korb .orbit { width:100%; max-width:none; margin:0; } .korb { width:min(560px, 100%); } }
+
+/* layout v3: search left, orbit right (keeps the unified colors and clean lines) */
+.khero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:center; min-height:0; place-items:initial; }
+.kfront { max-width:none; text-align:left; pointer-events:auto; align-self:center; }
+.kfront::before { display:none; }
+.kv .khero .kfront p { margin:14px 0 24px; max-width:none; }
+.khero .ksearch { margin:0; }
+.khero .hot { justify-content:flex-start; }
+.korb { position:relative; left:auto; top:auto; transform:none; width:100%; opacity:1; pointer-events:auto; }
+.korb:has(.onode:hover), .korb:has(.onode:focus-visible) { opacity:1; }
+.korb .olab, .korb .onode .olab { opacity:1 !important; }
+.kv .korb .orbit { max-width:540px; margin:0 auto; }
+.kv .ocenter { display:block; }
+.korb .orbnote { margin:6px 0 0; text-align:center; color:#dbe8ff; font-size:13px; }
+@media (max-width:900px) { .khero { grid-template-columns:minmax(0,1fr); } .kv .korb .orbit { width:calc(100% - 70px); max-width:440px; margin:10px auto 0; } }
 </style>
 </head>
 <body>
@@ -602,9 +617,8 @@ function viewHome() {
     <div class="ksearch" id="search"><select id="qt"><option value="all">전체</option><option value="task">AI 과제</option><option value="tech">실험 기법</option><option value="data">데이터셋</option><option value="code">범주</option></select>
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>
-    <p class="orbnote">뒤의 동그라미를 누르면 그 범주의 표가 열림. 안쪽 원은 실험 기법, AI 과제, 데이터셋, 신뢰도 등급이고 바깥 원은 범주 축과 파일 형식임.</p>
     <div id="sres"></div></div>
-    <div class="korb">${orbit()}</div></div>
+    <div class="korb">${orbit()}<p class="orbnote">동그라미를 누르면 그 범주의 표가 열림. 안쪽 원은 실험 기법, AI 과제, 데이터셋, 신뢰도 등급이고 바깥 원은 범주 축과 파일 형식임.</p></div></div>
     <div class="kcards">${KCARDS.map(([t,d,h,ic]) => `<div class="kcard"><h3><svg viewBox="0 0 24 24">${ic}</svg>${t}</h3><p>${d}</p><a class="kgo" href="${h}">바로가기 →</a></div>`).join('')}</div>
   </div></div></section>
   <div class="wrap">

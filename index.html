@@ -623,7 +623,7 @@ function viewHome() {
   const nIss = DB.data.reduce((a,d) => a + d.md, 0);
   return `<section class="kvwrap"><div class="kv">${kvPattern()}<div class="kvin"><div class="khero"><div class="kfront">
     <h1>K-BDS 유전체 AI 갤러리</h1><div style="font-size:13px;color:#cfe0ff;margin-top:6px">K-BDS 공개 데이터를 활용한 개인 시제품 (K-BDS 공식 서비스 아님)</div>
-    <p>실험 기법, AI 과제, K-BDS 데이터를 이어서 어떤 데이터로 어떤 모델과 분석을 할 수 있는지 찾는 시제품입니다. 데이터마다 범주 번호와 신뢰도 등급을 붙여 고르기 쉽게 했습니다.</p>
+    <p style="font-size:19px;font-weight:600;color:#fff">K-BDS 데이터를 찾고, 바로 AI로 분석해 보세요.</p>
     <div class="ksearch" id="search"><select id="qt"><option value="all">전체</option><option value="task">AI 과제</option><option value="tech">실험 기법</option><option value="data">데이터셋</option><option value="code">범주</option></select>
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>

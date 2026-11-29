@@ -557,6 +557,14 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 body { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 500px,#1f78d0 1200px,#3d8fdc 1780px,#a9d0f2 1960px,#e4f0fb 2080px,#ffffff 2200px) no-repeat; background-size:100% 2200px; background-color:#fff; }
 @media (max-width:900px) { body { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 700px,#1f78d0 1600px,#3d8fdc 2200px,#a9d0f2 2420px,#ffffff 2700px) no-repeat; background-size:100% 2700px; background-color:#fff; } }
 body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 360px,#dcecfa 560px,#ffffff 760px) no-repeat; background-size:100% 800px; background-color:#fff; }
+
+/* faded orbit behind the search is clickable too */
+.kfront { pointer-events:none; } .kfront > * { pointer-events:none; }
+.kfront .ksearch, .kfront .hot, .kfront #sres { pointer-events:auto; }
+.kdeco .onode { pointer-events:auto; }
+.kdeco:has(.onode:hover), .kdeco:has(.onode:focus-visible) { opacity:.65; }
+.kdeco .olab { display:block; opacity:0; transition:opacity .2s; }
+.kdeco .onode:hover .olab, .kdeco .onode:focus-visible .olab { opacity:1; }
 </style>
 </head>
 <body>
@@ -661,7 +669,7 @@ function viewHome() {
       <input id="q" placeholder="검색어를 입력해 주세요. (예: 세포 유형, 대장, KAP220170)"><button id="go" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="hot"><b>인기 검색어</b>${['세포 유형','대장','오가노이드','scRNA-seq','변이'].map(t => `<button class="lc" data-q="${t}">#${t}</button>`).join('')}</div>
     <div id="sres"></div></div>
-    <div class="kdeco" aria-hidden="true" inert>${orbit()}</div></div>
+    <div class="kdeco">${orbit()}</div></div>
     ${helixH()}
     <div class="kcat"><div class="kcatx"><div class="keyb">범주로 찾기</div><h2>동그라미를 눌러 범주별 데이터를 봄</h2>
       <ul><li><b>안쪽 원</b> 실험 기법, AI 과제, 데이터셋, 신뢰도 등급</li><li><b>바깥 원</b> 생물종, 시료 유형, 질병, 조직과 장기, 연구 성격 같은 범주 축과 파일 형식</li></ul>

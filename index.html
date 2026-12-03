@@ -895,7 +895,7 @@ function card(d) {
   <div class="chips">${d.codes.map(chip).join('')}</div>
   <div class="grid">
     <div class="sec"><h5>신뢰도 구성</h5>${bars}<div class="small" style="margin-top:4px">${esc(d.link_note)}</div></div>
-    ${d.auto ? `<div class="sec"><h5>자동 부여 근거</h5><ul>${d.codes.map(c => `<li>${c} ${DB.codes[c]} ← "${esc(d.why[c])}"</li>`).join('')}${d.miss.length ? `<li class="small">제목에서 못 찾은 축: ${d.miss.map(a => DB.axes[a]).join(', ')}</li>` : ''}</ul><div class="small">K-BDS 목록의 제목과 데이터 유형(${esc(d.dtype.replace(/:/g,' ').replace(/[|]/g,', '))})만으로 붙인 값이라 틀릴 수 있음. 등록 ${esc(d.date)}</div></div>` : `<div class="sec"><h5>점수를 낮춘 기록</h5><ul>${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><div class="small">빈 곳 ${d.gaps}개, 메타데이터 문제 ${d.md}개 (원본 사이트 조사 기준)</div></div>`}
+    ${d.auto ? `<div class="sec"><h5>자동 부여 근거</h5><ul>${d.codes.map(c => `<li>${c} ${DB.codes[c]} ← "${esc(d.why[c])}"</li>`).join('')}${d.miss.length ? `<li class="small">제목과 설명에서 못 찾은 축: ${d.miss.map(a => DB.axes[a]).join(', ')}</li>` : ''}</ul><div class="small">K-BDS Open API로 받은 제목(영문, 국문)과 설명, 공개 목록의 데이터 유형${d.dtype ? `(${esc(d.dtype.replace(/:/g,' ').replace(/[|]/g,', '))})` : ''}에서 단어 규칙으로 붙인 값이라 틀릴 수 있음. 근거 앞의 "설명:"은 과제 설명에서 찾은 것. 등록 ${esc(d.date)}</div></div>` : `<div class="sec"><h5>점수를 낮춘 기록</h5><ul>${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><div class="small">빈 곳 ${d.gaps}개, 메타데이터 문제 ${d.md}개 (원본 사이트 조사 기준)</div></div>`}
     <div class="sec"><h5>비슷한 데이터</h5><ul>${sims}</ul></div>
     <div class="sec"><h5>쓸 수 있는 AI 과제 (${Object.keys(d.tasks).length})${d.auto ? ' <span class="small">기법 번호로 추정</span>' : ''}</h5><ul>${tasks}</ul>${tech.length ? `<div class="small" style="margin-top:4px">기법 안내: ${tech.map(k => `<a class="tlink" href="#/tech/${k}">${esc(TECH[k].name)}</a>`).join(', ')}</div>` : ''}</div>
   </div>
@@ -1044,15 +1044,16 @@ document.addEventListener('input', e => { if (!e.target.classList.contains('rfq'
 
 // ================= RUN DEMO + API NOTICE =================
 const API_NEEDS = [
-  ['메타데이터 조회 API', '데이터셋, 시료, 파일 목록과 범주 정보를 프로그램으로 받음', '검색, 등급 계산, 후보 찾기'],
-  ['파일 접근 API (인증 포함)', '고른 시료의 파일(FASTQ, BAM, 발현 행렬 등)을 고정 주소와 버전 번호로 받음', '과제의 입력 데이터 준비'],
-  ['모델 실행 서버', 'SpliceAI 같은 모델과 정렬 도구를 돌리는 계산 자원 (GPU 포함)', '과제 실행과 분석'],
-  ['제한 데이터 원격 분석 정책', 'KHBDB, 병원 데이터는 밖으로 내보내지 않고 안에서 돌려 요약만 받음', '아주대병원 데이터 활용']
+  ['메타데이터 조회 API', '데이터셋, 시료, 파일 목록과 범주 정보를 프로그램으로 받음', '검색, 등급 계산, 후보 찾기', 1, '일부 됨: 검색 Open API 키로 과제 목록과 설명을 받음 (파일 목록은 없음)'],
+  ['파일 접근 API (인증 포함)', '고른 시료의 파일(FASTQ, BAM, 발현 행렬 등)을 고정 주소와 버전 번호로 받음', '과제의 입력 데이터 준비', 0, '아직 없음'],
+  ['모델 실행 서버', 'SpliceAI 같은 모델과 정렬 도구를 돌리는 계산 자원 (GPU 포함)', '과제 실행과 분석', 0, '아직 없음'],
+  ['제한 데이터 원격 분석 정책', 'KHBDB, 병원 데이터는 밖으로 내보내지 않고 안에서 돌려 요약만 받음', '아주대병원 데이터 활용', 0, '아직 없음']
 ];
 function apiBanner(compact) {
-  return `<div class="apib"><div class="apih"><span class="apik">꼭 필요함</span><h3>사이트 안에서 AI 과제를 실제로 돌리려면 K-BDS API가 있어야 함</h3>
-    <p>지금 사이트는 K-BDS 공개 페이지를 사람이 읽어 정리한 내용만 보여 줌. 데이터를 골라 바로 분석하려면 아래 네 가지를 K-BDS가 열어 줘야 함. 제안 문서의 추천 ④와 K-BDS 요청 목록에 같은 내용이 있음.</p></div>
-    ${compact ? '' : `<div class="apig">${API_NEEDS.map((a,i) => `<div class="apic"><span class="n">${i+1}</span><h6>${a[0]}</h6><p>${a[1]}</p><div class="small">쓰는 곳: ${a[2]}</div></div>`).join('')}</div>`}
+  return `<div class="apib"><div class="apih"><span class="apik">꼭 필요함</span><h3>사이트 안에서 AI 과제를 실제로 돌리려면 K-BDS API가 더 있어야 함</h3>
+    <p>2026-12-02에 받은 K-BDS 검색 Open API 인증키로는 아래 네 가지 중 1번(메타데이터 조회)만 일부 됨. 이 키로 공개 과제 3,721개의 목록과 설명을 받아 "K-BDS에서 찾기"와 데이터셋 화면에 넣음. 데이터를 골라 바로 분석하려면 2~4번을 K-BDS가 열어 줘야 함. 제안 문서의 추천 ④와 K-BDS 요청 목록에 같은 내용이 있음.</p></div>
+    ${compact ? `<div class="small" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px">${API_NEEDS.map((a,i) => `<span><b>${i+1}</b> ${a[0]} <span class="${a[3] ? 'now ok' : 'now'}">${a[3] ? '일부 됨' : '아직 없음'}</span></span>`).join('')}</div>` : ''}
+    ${compact ? '' : `<div class="apig">${API_NEEDS.map((a,i) => `<div class="apic"><span class="n">${i+1}</span><h6>${a[0]}</h6><p>${a[1]}</p><div class="small">쓰는 곳: ${a[2]}</div><div style="margin-top:4px"><span class="${a[3] ? 'now ok' : 'now'}">${esc(a[4])}</span></div></div>`).join('')}</div>`}
     <div class="small" style="margin-top:8px">실행 흐름은 <a class="tlink" href="#/run">스플라이싱 예측 실행 데모</a>에서 볼 수 있음 (미리 계산한 예시 값).</div></div>`;
 }
 const SP = G.splice;

@@ -598,7 +598,7 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .subnav a { padding:11px 14px; font:600 14px var(--sans); color:#374151; text-decoration:none; border-bottom:3px solid transparent; white-space:nowrap; }
 .subnav a.on { color:#1a6fe0; border-bottom-color:#1a6fe0; }
 .qbox2 textarea { width:100%; box-sizing:border-box; font:15px var(--sans); padding:10px 12px; border:1px solid var(--line); border-radius:10px; resize:vertical; }
-.qex { margin:8px 0; display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:#6b7280; } .qex .pl { background:#eef4ff; color:#1a4fa0; border-color:#cfe0fb; cursor:pointer; }
+.qex { margin:8px 0; display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:#6b7280; } .qex .pl { background:#eef4ff; color:#1a4fa0; border-color:#cfe0fb; cursor:pointer; } .qex .pl.on { background:#1a6fe0; color:#fff; border-color:#1a6fe0; }
 .qsteps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; } @media (max-width:900px) { .qsteps { grid-template-columns:1fr 1fr; } }
 .qst { background:#eef5ff; border:1px solid #cfe0fb; border-radius:14px; padding:12px 14px; font-size:13px; } .qst ul { margin:6px 0 0; padding-left:16px; } .qst p { margin:6px 0 0; }
 .qh { font-weight:800; color:#16204a; font-size:14px; } .qbig { font:800 28px var(--sans); color:#1a6fe0; } .qbig span { font:500 12px var(--sans); color:#4b5563; margin-left:6px; }
@@ -2080,7 +2080,10 @@ const QDIS = [
   {l:'간암', q:/간암|hepatocellular|hcc|liver cancer/i, t:/hepatocell|liver|\bhcc\b|간암/i, codes:['3.1']},
   {l:'유방암', q:/유방암|breast cancer/i, t:/breast|유방/i, codes:['3.1']},
   {l:'갑상선암', q:/갑상선|thyroid/i, t:/thyroid|갑상선/i, codes:['3.1']},
-  {l:'신경 질환', q:/알츠하이머|치매|파킨슨|alzheimer|dementia|parkinson/i, t:/alzheimer|dementia|parkinson|치매|알츠하이머|파킨슨/i, codes:['3.3']}];
+  {l:'신경 질환', q:/알츠하이머|치매|파킨슨|alzheimer|dementia|parkinson/i, t:/alzheimer|dementia|parkinson|치매|알츠하이머|파킨슨/i, codes:['3.3']},
+  {l:'대장염', q:/대장염|colitis|\bibd\b|크론/i, t:/colitis|\bibd\b|crohn|대장염|크론/i, codes:[]}];
+const QTIS = [{l:'뇌', q:/뇌|brain|해마|피질/i, t:/brain|cortex|cortical|hippocamp|neur|뇌|해마|신경/i, code:'4.4'}, {l:'대장', q:/대장(?!암)|colon(?! cancer)/i, t:/colon|colorectal|intestin|대장|장 /i, code:'4.2'}, {l:'간', q:/간(?!암)|liver(?! cancer)/i, t:/liver|hepat|간/i, code:'4.1'}, {l:'폐', q:/폐(?!암)|lung(?! cancer)/i, t:/lung|pulmonary|폐/i, code:'4.5'}, {l:'혈액', q:/혈액|blood|pbmc|말초/i, t:/blood|pbmc|혈액/i, code:'4.3'}];
+const QSTUDY = [{l:'처리 실험', q:/처리|약물|투여|treat|drug/i, code:'6.3'}, {l:'질병 모델', q:/모델|model/i, code:'6.2'}];
 const QASSAY = [
   {l:'scRNA-seq', q:/scrna|single[- ]?cell rna|단일세포/i, t:/single[- ]?cell|scrna|10x genomics|chromium/i, code:'5.3', dt:'전사체'},
   {l:'snRNA-seq', q:/snrna|single[- ]?nucle|단일핵/i, t:/single[- ]?nucle|snrna/i, code:'5.3', dt:'전사체'},
@@ -2091,15 +2094,24 @@ const QASSAY = [
 const QSP = [{l:'사람', q:/환자|사람|human|patient/i, code:'1.1'}, {l:'마우스', q:/마우스|생쥐|mouse|murine/i, code:'1.2'}];
 const QSMP = [{l:'환자 조직', q:/조직|tissue|생검|종양/i, code:'2.1'}, {l:'세포주', q:/세포주|cell ?line/i, code:'2.3'}, {l:'오가노이드', q:/오가노이드|organoid/i, code:'2.4'}];
 const QSTOP = new Set(['PDAC','RNA','DNA','WGS','WES','ATAC','CHIP','SEQ','CRC','HCC','NSCLC','LUAD','KRA','KAP','API','LLM','AI','CUT','TAG','TF']);
-const QEX = ['PDAC 조직에서 scRNA-seq이랑 snRNA-seq을 수행했을 때, KRAS 발현량이 다른지 확인하기 위한 데이터 추천해줘.',
-  '대장암 환자 유래 오가노이드에서 WES로 APC, KRAS 변이를 본 데이터 찾아줘.',
-  '알츠하이머 환자 뇌에서 snRNA-seq 한 데이터 있어?'];
+const QEX = [
+  ['PDAC 단일세포', 'PDAC 조직에서 scRNA-seq이랑 snRNA-seq을 수행했을 때, KRAS 발현량이 다른지 확인하기 위한 데이터 추천해줘.'],
+  ['대장암 오가노이드 변이', '대장암 환자 유래 오가노이드에서 WES로 APC, KRAS 변이를 본 데이터 찾아줘.'],
+  ['대장암 약물 반응', '대장암 세포주에 약물을 처리하고 Bulk RNA-seq으로 발현 변화를 본 데이터 추천해줘.'],
+  ['간암 다중오믹스', '간암 환자 조직에서 Bulk RNA-seq과 WES를 같이 한 데이터 찾아줘.'],
+  ['위암 체세포 변이', '위암 환자 조직에서 WES로 TP53 체세포 변이를 본 데이터 추천해줘.'],
+  ['폐암 단일세포', '폐암 환자 조직 scRNA-seq 데이터로 종양 미세환경을 보고 싶어.'],
+  ['유방암 전사체', '유방암 RNA-seq 데이터에서 ESR1, ERBB2 발현을 비교하고 싶어.'],
+  ['대장암 오가노이드 단일세포', '대장암 오가노이드에서 scRNA-seq으로 세포 유형을 나눈 데이터 추천해줘.'],
+  ['마우스 뇌 단일세포', '마우스 뇌 scRNA-seq 데이터 추천해줘.'],
+  ['마우스 대장염 모델', '마우스 대장염 모델에서 RNA-seq 한 데이터 있어?'],
+  ['알츠하이머 단일핵', '알츠하이머 환자 뇌에서 snRNA-seq 한 데이터 있어?']];
 function qParse(q) {
   const dis = QDIS.filter(x => x.q.test(q)), assays = QASSAY.filter(x => x.q.test(q));
   // scRNA나 snRNA가 있으면 Bulk는 빼고 봄
   const as = assays.some(a => a.code === '5.3') ? assays.filter(a => a.code !== '5.2') : assays;
   const genes = [...new Set((q.match(/\b[A-Z][A-Z0-9]{1,6}\b/g) || []).filter(g => !QSTOP.has(g) && !/^(SC|SN)/.test(g) && /[A-Z]{2}/.test(g)))];
-  return {q, dis, assays:as, sp:QSP.filter(x => x.q.test(q)), smp:QSMP.filter(x => x.q.test(q)), genes, dtype:[...new Set(as.map(a => a.dt))]};
+  return {q, dis, assays:as, sp:QSP.filter(x => x.q.test(q)), smp:QSMP.filter(x => x.q.test(q)), tis:QTIS.filter(x => x.q.test(q)), std:QSTUDY.filter(x => x.q.test(q)), genes, dtype:[...new Set(as.map(a => a.dt))]};
 }
 const KROW = new Map(KB.rows.map(r => [r[0], r]));
 const qText = id => { const r = KROW.get(id); return r ? [r[1], r[4], r[8], r[9]].join(' ') : ''; };
@@ -2114,24 +2126,31 @@ function qSearch(P) {
     P.dis.forEach(x => { if (x.t.test(t)) { s += 40; hit.push(x.l); } else miss.push(x.l); });
     const am = P.assays.map(a => a.t.test(t) || (a.code !== '5.3' && d.codes.includes(a.code)) || (a.code === '5.3' && d.codes.includes('5.3') && !P.assays.some(b => b !== a && b.code === '5.3')));
     P.assays.forEach((a, i) => { if (am[i]) { s += 40 / P.assays.length; hit.push(a.l); } else miss.push(a.l); });
-    P.sp.forEach(x => { if (d.codes.includes(x.code)) s += 10; });
+    const spd = ['1.1','1.2','1.3'].filter(c => d.codes.includes(c));
+    if (P.sp.length && spd.length && !P.sp.some(x => spd.includes(x.code))) return null;
+    if (P.sp.some(x => x.code === '1.2') && !d.codes.includes('1.2') && !/mouse|mice|murine|마우스|생쥐/i.test(t)) return null;
+    if (!P.sp.length && P.dis.length && spd.length && spd.every(c => c === '1.3')) return null;
+    if (P.dis.some(x => x.codes.includes('3.1')) && !d.codes.includes('3.1') && !/cancer|carcinoma|tumou?r|neoplas|암|종양/i.test(t)) return null;
+    P.sp.forEach(x => { if (d.codes.includes(x.code)) { s += 10; if (x.code === '1.2') hit.push(x.l); } });
+    P.tis.forEach(x => { if (d.codes.includes(x.code) || x.t.test(t)) { s += 20; hit.push(x.l); } else miss.push(x.l); });
+    P.std.forEach(x => { if (d.codes.includes(x.code)) { s += 10; hit.push(x.l); } });
     P.smp.forEach(x => { if (d.codes.includes(x.code)) { s += 10; hit.push(x.l); } });
     const num = qNum(d.id), r = KROW.get(d.id) || [];
     const ck = {same: P.assays.length > 1 ? am.every(Boolean) : null, many: num.n !== null ? num.n >= 6 : null, pub: !!(r[7] || d.link >= .5)};
     const pri = s + (ck.same ? 15 : 0) + (ck.many ? 10 : 0) + (ck.pub ? 5 : 0);
     return {d, s, pri, hit, miss, num, ck, am};
-  }).filter(x => x.s > 0 && (!P.dis.length || x.hit.some(h => P.dis.some(y => y.l === h)))).sort((a, b) => b.pri - a.pri || byOrig(a.d, b.d));
+  }).filter(x => x && x.s > 0 && (!P.dis.length || x.hit.some(h => P.dis.some(y => y.l === h))) && (P.dis.length || !P.tis.length || x.hit.some(h => P.tis.some(y => y.l === h)))).sort((a, b) => b.pri - a.pri || byOrig(a.d, b.d));
 }
 function viewExplore() {
   return phero('<a href="#/">홈</a> / 데이터 탐색', '모듈 1. AI 에이전트 기반 데이터 탐색', '연구 질문을 문장으로 넣으면 조건을 뽑고, K-BDS 공개 과제에서 찾아 우선순위를 매긴 뒤 추천 데이터와 요약을 보여 줌.')
   + `<div class="wrap"><div class="dwarn" style="margin-top:16px"><b>데모 안내</b>: 조건 추출과 요약은 실제 LLM이 아니라 정해 둔 규칙(단어 사전)으로 흉내 낸 것임. 검색 대상은 ${esc(KB.api.asof)}에 K-BDS 공식 Open API로 받은 공개 과제 ${KB.total.toLocaleString()}개의 제목과 설명임. 샘플 수는 과제 설명에 적힌 숫자만 읽으며, 유전자 발현 확인은 파일 접근 API가 생겨야 가능함.</div>
-    <div class="box qbox2"><h3>연구 질문</h3><textarea id="qin" rows="3">${esc(QEX[0])}</textarea>
-      <div class="qex">예시: ${QEX.map((x, i) => `<button class="pl qx" data-i="${i}">${['PDAC 단일세포','대장암 오가노이드','알츠하이머 단일핵'][i]}</button>`).join('')}</div>
+    <div class="box qbox2"><h3>연구 질문</h3><textarea id="qin" rows="3">${esc(QEX[0][1])}</textarea>
+      <div class="qex">예시: ${QEX.map((x, i) => `<button class="pl qx" data-i="${i}" title="${esc(x[1])}">${x[0]}</button>`).join('')}</div>
       <button class="runb" id="qrun">▶ AI 에이전트 실행</button></div>
     <div id="qflow"></div><div id="qres"></div></div>`;
 }
 function initExplore() {
-  $$('.qx').forEach(b => b.onclick = () => { $('#qin').value = QEX[+b.dataset.i]; qRun(); });
+  $$('.qx').forEach(b => b.onclick = () => { $('#qin').value = QEX[+b.dataset.i][1]; $$('.qx').forEach(x => x.classList.toggle('on', x === b)); qRun(); });
   $('#qrun').onclick = qRun; qRun();
 }
 function qRun() {
@@ -2140,7 +2159,7 @@ function qRun() {
   const ok = v => v === null ? '<span class="qq">?</span>' : v ? '<span class="qy">✓</span>' : '<span class="qn">✗</span>';
   const nSame = R.filter(x => x.ck.same).length;
   $('#qflow').innerHTML = `<div class="qsteps">
-    <div class="qst"><div class="qh">① 질문 조건 추출</div><ul>${li('질병', P.dis.map(x => x.l))}${li('기법', P.assays.map(x => x.l))}${li('유전자', P.genes)}${li('데이터 유형', P.dtype)}${P.sp.length || P.smp.length ? li('대상', [...P.sp, ...P.smp].map(x => x.l)) : ''}</ul></div>
+    <div class="qst"><div class="qh">① 질문 조건 추출</div><ul>${li('질병', P.dis.map(x => x.l))}${li('기법', P.assays.map(x => x.l))}${li('유전자', P.genes)}${li('데이터 유형', P.dtype)}${P.sp.length || P.smp.length || P.tis.length ? li('대상', [...P.sp, ...P.tis, ...P.smp].map(x => x.l)) : ''}${P.std.length ? li('연구 성격', P.std.map(x => x.l)) : ''}</ul></div>
     <div class="qst"><div class="qh">② K-BDS 데이터 탐색</div><p>공개 과제 ${DB.data.length.toLocaleString()}개의 제목, 국문 제목, 설명, 범주 번호에서 질병과 기법 조건을 찾음.</p><p class="qbig">${R.length}<span>개 과제가 질병과 기법에 맞음</span></p>${rest.length ? `<p class="small">기법은 다르고 질병만 맞는 과제 ${rest.length}개는 따로 둠</p>` : ''}</div>
     <div class="qst"><div class="qh">③ 데이터 후보 선정</div><ul class="qck"><li>${ok(P.assays.length > 1 ? nSame > 0 : null)} 한 과제에서 요청 기법을 모두 했는가? (${P.assays.length > 1 ? nSame + '개' : '기법 하나라 해당 없음'})</li><li>${ok(null)} 샘플 수가 충분한가? (설명에 적힌 수로 6 이상)</li><li>${ok(null)} 논문이 연결돼 확인할 수 있는가?</li></ul><p class="small">조건 일치 점수에 세 가지를 더해 순서를 매김.</p></div>
     <div class="qst"><div class="qh">④ 추천과 요약</div><p>${top.length ? `상위 ${top.length}개를 아래에 추천함.` : '조건에 맞는 과제가 없음.'}</p><div class="qllm">LLM 자리 (지금은 규칙)</div></div></div>`;

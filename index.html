@@ -584,6 +584,7 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .ptab td:first-child { white-space:nowrap; } .ptab .pm { border:0; background:none; padding:0; font:700 13px var(--sans); color:#1a4fae; cursor:pointer; text-align:left; } .ptab .pm:hover { text-decoration:underline; }
 .pdl { margin:0; } .pdl dt { font:700 12.5px var(--sans); color:#64748b; margin-top:14px; } .pdl dd { margin:3px 0 0; white-space:pre-line; overflow-wrap:anywhere; }
 .pdl dd.lim { background:#fffbeb; border-left:3px solid #f59e0b; padding:8px 12px; border-radius:6px; }
+.prc { margin-bottom:6px; } .prc .pm, #dbody .pm { border:0; background:none; padding:0; font:600 14px var(--sans); color:var(--indigo); cursor:pointer; text-align:left; } .pmore { color:var(--indigo); font:13px var(--sans); } .rwhy.pin { background:#fff; border:1px dashed #cbd5e1; white-space:normal; } .pmore { background:none; border:0; padding:0; cursor:pointer; }
 .pcode { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; margin:6px 0; } #dbody details.orig > p { margin:6px 0; overflow-wrap:anywhere; }
 .pfh { margin:22px 0 6px; padding-top:12px; border-top:1px solid var(--line); font:700 16px var(--sans); color:var(--deep); } #dbody .pfh ~ p { margin:6px 0; overflow-wrap:anywhere; } .pli { padding-left:14px; text-indent:-10px; } .pli::before { content:"- "; } .ptb { border-collapse:collapse; font-size:13px; margin:8px 0; } .ptb th, .ptb td { border:1px solid var(--line); padding:5px 9px; text-align:left; } .ptb th { background:var(--soft); } .pfig { margin:8px 0 12px; } .pfig img { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; } .pfig figcaption { font-size:13px; margin-top:5px; }
 .ptool select { padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:13px var(--sans); background:#fff; max-width:100%; }
@@ -905,6 +906,7 @@ function card(d) {
   <div class="grid">
     ${d.auto ? `<div class="sec"><h5>자동 부여 근거</h5><ul>${d.codes.map(c => `<li>${c} ${DB.codes[c]} ← "${esc(d.why[c])}"</li>`).join('')}${d.miss.length ? `<li class="small">제목과 설명에서 못 찾은 축: ${d.miss.map(a => DB.axes[a]).join(', ')}</li>` : ''}</ul><div class="small">K-BDS Open API로 받은 제목(영문, 국문)과 설명, 공개 목록의 데이터 유형${d.dtype ? `(${esc(d.dtype.replace(/:/g,' ').replace(/[|]/g,', '))})` : ''}에서 단어 규칙으로 붙인 값이라 틀릴 수 있음. 근거 앞의 "설명:"은 과제 설명에서 찾은 것. 등록 ${esc(d.date)}</div></div>` : `<div class="sec"><h5>원본 조사의 메타데이터 메모</h5><ul>${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><div class="small">${esc(d.link_note)} (원본 사이트 조사 기준)</div></div>`}
     <div class="sec"><h5>추천 연관 데이터</h5><ul>${sims}</ul></div>
+    <div class="sec"><h5>추천 AI 모델 논문</h5>${precBox(d)}</div>
     <div class="sec"><h5>쓸 수 있는 AI 과제 (${Object.keys(d.tasks).length})${d.auto ? ' <span class="small">기법 번호로 추정</span>' : ''}</h5><ul>${tasks}</ul>${tech.length ? `<div class="small" style="margin-top:4px">기법 안내: ${tech.map(k => `<a class="tlink" href="#/tech/${k}">${esc(TECH[k].name)}</a>`).join(', ')}</div>` : ''}</div>
   </div>
   <button class="rbtn" data-rel="${d.id}">▾ 연관 데이터 표 펼치기 (${relCount(d)})</button>
@@ -928,6 +930,13 @@ function viewMethod() {
     <div class="mc">${IC2(5,'linear-gradient(135deg,#16a34a,#22c55e)')}<h6>결합 통계 20점</h6><p>생물종과 기법이 같고, 같은 질병이나 같은 비교 설계(질병 모델, 처리 실험)가 있으면 <code>20</code></p></div>
   </div>
   <div class="box"><h3>추천 종류</h3><div style="margin-bottom:6px">${rwhy({kinds:['rep','omx','comb'], why:[]})}</div><ul style="margin:0;padding-left:18px"><li><b>재현용</b>: 같은 기법이고 조직이나 질병이 같음. 내 결과가 다른 데이터에서도 나오는지 볼 때 씀.</li><li><b>다중 오믹스</b>: 같은 조직을 다른 기법으로 잼 (예: RNA-seq와 ATAC-seq). 발현 변화와 조절 부위를 함께 볼 때 씀.</li><li><b>결합 통계 가능</b>: 같은 기법, 같은 비교로 묶여 <a class="tlink" href="#/stats/meta">메타분석</a>에 함께 넣을 수 있음.</li></ul></div>
+  <div class="box"><h3>논문 추천 점수</h3><p style="margin:0 0 8px">K-BDS 데이터마다 관련 있는 AI 모델 논문을 ${PAPERS.length}편 중에서 골라 100점 만점으로 매김.</p><div class="rwrap"><table class="rt st"><thead><tr><th>항목</th><th>점수</th><th>계산</th></tr></thead><tbody>
+    <tr><td><b>실험 기법</b></td><td>40</td><td>데이터의 기법 번호(5.1~5.5)와 논문의 기법이 같으면 40점. 다르면 추천하지 않음</td></tr>
+    <tr><td><b>AI 과제</b></td><td>25</td><td>데이터로 할 수 있는 과제와 논문의 과제가 하나라도 같으면 25점</td></tr>
+    <tr><td><b>적용 구분</b></td><td>15</td><td>논문 DB의 구분이 직접 대응이면 15점, 관련 모델이면 8점, 설계 근거면 3점</td></tr>
+    <tr><td><b>대상</b></td><td>10</td><td>마우스 데이터이고 논문에 마우스가 나오면 5점, 암 데이터이고 논문에 암이 나오면 5점</td></tr>
+    <tr><td><b>최신성</b></td><td>10</td><td>동료평가를 거친 논문이면 5점, 2024년 이후 논문이면 5점</td></tr></tbody></table></div>
+    <p class="small" style="margin:8px 0 0">점수가 같으면 최근 논문을 먼저 둠. 입력 파일은 꼬리표로만 보여 주고 점수에는 넣지 않음. K-BDS 목록의 파일 종류가 "시퀀싱 원시 데이터" 정도로만 나뉘어 있기 때문임. 마우스와 암은 논문의 제목, 하는 일, 적용 한계에 그 단어가 있는지만 본 것이라 틀릴 수 있음.</p></div>
   <div class="box"><h3>화면에서 쓰는 곳</h3><p style="margin:0">데이터 카드의 "추천 연관 데이터"는 50점 이상에서 높은 순으로 4개, 연관 데이터 표는 기본 40점 이상을 점수 높은 순으로 보여 주고 이유 꼬리표를 붙임. 같은 논문이나 같은 기관 점수도 넣을 만하지만, K-BDS 공개 목록에 그 정보가 거의 없어 지금은 뺌.</p></div>
   <div class="box"><h3>범주 번호 <span class="en">설명용 초안</span></h3><div class="rwrap"><table class="rt st"><thead><tr><th>축</th><th>쓰인 번호</th></tr></thead><tbody>${Object.entries(DB.axes).map(([a,n]) => `<tr><td><b>${a}. ${n}</b></td><td>${Object.keys(DB.codes).filter(c => c.split('.')[0]===a).map(chip).join(' ')}</td></tr>`).join('')}</tbody></table></div><div class="small" style="margin-top:6px">4.1 간, 5.6 DNA 메틸화 같은 번호는 K-BDS 공개 목록에 자동으로 번호를 붙이면서 더함. 아주대병원 데이터가 들어오면 항목을 더 늘릴 예정임.</div></div></div>`;
 }
@@ -978,7 +987,7 @@ function relTable(d) {
     rs.map(r => `<tr data-go="${r.e.id}"><td class="mono">${r.e.id}</td><td>${esc(r.e.title)}</td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}</td>${AX.map(a => `<td data-v="${r.m[a]?1:0}">${r.m[a] ? '<span class="ok">✓</span> ' : '<span class="no">–</span> '}<span class="small">${names(r.e,a)}</span></td>`).join('')}</tr>`).join('') +
     '</tbody></table></div><div class="small" style="margin-top:6px">✓ = 이 데이터셋과 같은 범주. 열 제목을 누르면 정렬, 행을 누르면 그 데이터 카드로 이동.</div>';
 }
-function openDrawer(head, body) { $('#dh').innerHTML = head; $('#dbody').innerHTML = body; const tb = $('#dbody table'); if (tb) sortable(tb); $('#drawer').classList.add('on'); $('#dbg').classList.add('on'); }
+function openDrawer(head, body) { $('#dh').innerHTML = head; $('#dbody').innerHTML = body; $('#dbody').scrollTop = $('#drawer').scrollTop = 0; $$('#dbody table').forEach(sortable); $('#drawer').classList.add('on'); $('#dbg').classList.add('on'); }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#dbg').classList.remove('on'); }
 function openCode(code) {
   const a = code.split('.')[0], rows = DB.data.filter(d => d.codes.includes(code)).sort(byOrig);
@@ -1874,8 +1883,8 @@ function renderKbds() {
     return true;
   });
   $('#kcount').textContent = `${rows.length.toLocaleString()}개 과제${KUP.length ? ` (불러온 파일 ${KUP.length}개 포함)` : ''}`;
-  $('#klist').innerHTML = rows.length ? `<div class="rwrap"><table class="rt"><thead><tr><th>번호</th><th>과제 제목</th><th>데이터 유형 (건수)</th><th>등록</th><th>분석 데모</th></tr></thead><tbody>${rows.slice(0, KN).map(r => {
-    const inDb = DB.data.some(d => d.id === r.id);
+  $('#klist').innerHTML = rows.length ? `<div class="rwrap"><table class="rt"><thead><tr><th>번호</th><th>과제 제목</th><th>데이터 유형 (건수)</th><th>등록</th><th>분석 데모</th><th>추천 논문</th></tr></thead><tbody>${rows.slice(0, KN).map(r => {
+    const dd = DS(r.id), inDb = !!dd, np = dd && r.src !== 'file' ? papersFor(dd).length : 0;
     const ds = kDemos(r);
     const sub = [r.tk && r.tk !== r.title ? esc(r.tk) : '', r.org ? esc(r.org) : '', r.fund ? '지원: ' + esc(r.fund) : ''].filter(Boolean).join(' · ');
     const pms = r.pm ? r.pm.split(',').map(p => `<a class="tlink" href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(p)}/" target="_blank" rel="noopener">PubMed ${esc(p)}</a>`).join(' ') : '';
@@ -1886,7 +1895,7 @@ function renderKbds() {
         ${desc || pms ? `<details class="small" style="margin-top:2px"><summary style="cursor:pointer;color:#1a6fe0">설명${pms ? ', 논문' : ''}</summary>${desc ? `<div style="margin:3px 0">${esc(desc)}${(r.d ? r.d.length >= 240 : (r.dk || '').length >= 120) ? ' …' : ''}</div>` : ''}${pms}</details>` : ''}</td>
       <td class="small">${kTypes(r.type).map(x => `${esc(x[0])}${x[1] && x[1] !== 'NaN' ? ` (${esc(x[1])})` : ''}`).join('<br>') || '–'}</td>
       <td class="small" style="white-space:nowrap">${esc(r.date || '')}</td>
-      <td class="small">${ds.length ? ds.map(d => `<a class="tlink" href="#/${d[0]}">${d[1]}</a>${d[2] === 'd' ? ' <span style="color:#94a3b8">(설명에서)</span>' : ''}`).join('<br>') : '<span class="no">–</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
+      <td class="small">${ds.length ? ds.map(d => `<a class="tlink" href="#/${d[0]}">${d[1]}</a>${d[2] === 'd' ? ' <span style="color:#94a3b8">(설명에서)</span>' : ''}`).join('<br>') : '<span class="no">–</span>'}</td><td class="small">${np ? `<button class="reset" type="button" data-prec="${r.id}" style="width:auto;padding:4px 10px;white-space:nowrap">추천 논문 ${np}편</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
     : '<div class="small">조건에 맞는 과제가 없음.</div>';
   $('#kmore').style.display = rows.length > KN ? '' : 'none';
 }
@@ -1963,8 +1972,44 @@ function openPaper(n) {
     `<a class="tlink" href="${esc(p.u)}" target="_blank" rel="noopener">논문 원문 보기 ↗</a> <span class="small">${esc(p.j)}, ${p.y}</span>
     <dl class="pdl">${f('하는 일', p.d)}</dl>${((PBODY[p.n] || {}).t || []).filter(x => typeof x[1] !== 'string' || x[1].replace(/임?\.$/, '').trim() !== p.d.trim()).map(pBlk).join('')}${paperSec(p, 's')}${paperSec(p, 'e')}${paperSrc(p)}${pMine(p)}<dl class="pdl">${f('적용 한계', (PBODY[p.n] && PBODY[p.n].lim) || p.lim, 'lim')}${f('모델 입력에 필요한 파일', p.inp)}${f('기본 파일', p.base)}${f('추가 입력', p.add)}${f('학습, 평가 라벨', p.lab)}${f('평가에 필요한 파일', p.ev)}
     <dt>적용 구분</dt><dd>${p.k.map(x => `<span class="ptag k">${esc(x)}</span>`).join('') || '<span class="small">논문 DB에 적혀 있지 않음</span>'}<span class="ptag k">${p.dl ? '딥러닝' : '딥러닝 아님'}</span></dd>
-    <dt>이어지는 AI 과제</dt><dd>${p.tk.map(taskLink).join(' ') || '<span class="small">갤러리의 과제 25개 중 바로 이어지는 것을 찾지 못함</span>'}</dd></dl>${paperMore(p)}<div class="small" style="margin-top:8px">${P_TASKNOTE}</div>`);
+    <dt>이어지는 AI 과제</dt><dd>${p.tk.map(taskLink).join(' ') || '<span class="small">갤러리의 과제 25개 중 바로 이어지는 것을 찾지 못함</span>'}</dd></dl>${paperMore(p)}${paperData(p)}<div class="small" style="margin-top:8px">${P_TASKNOTE}</div>`);
 }
+// ---- 데이터에 맞는 논문 추천 ----
+const CODETECH = {'5.1':'wgs-wes','5.2':'bulk-rna-seq','5.3':'sc-rna-seq','5.4':'atac-seq','5.5':'chip-seq'};
+const KSCORE = {'직접 대응':15, '관련 모델':8, '설계 근거':3};
+const PTX = new Map(PAPERS.map(p => { const s = [p.t, p.d, p.lim].join(' '); return [p, {mouse: /mouse|마우스|생쥐/i.test(s), cancer: /cancer|tumou?r|종양|암(?!호|묵|시)/i.test(s)}]; }));
+const dTechs = d => d.codes.map(c => CODETECH[c]).filter(Boolean);
+// 기본 파일 칸이 파일 이름이 아니라 긴 설명이면 모델 입력 파일 칸을 씀
+const pIn = p => !p.base || p.base.length > 60 || /github|가중치|논문|코드/i.test(p.base) ? p.inp || '' : p.base;
+function paperRel(d, p) {
+  const tc = dTechs(d).filter(k => p.s.includes(k)), why = [], tags = []; if (!tc.length) return {p, score: 0, why, tags, kinds: []};
+  let s = 40; why.push('같은 기법: ' + tc.map(k => TECH[k].name).join(', '));
+  const tk = Object.keys(d.tasks).filter(x => p.tk.includes(x)); if (tk.length) { s += 25; why.push('같은 과제: ' + tk.slice(0, 2).map(x => TASKS[x].ko).join(', ') + (tk.length > 2 ? ` 외 ${tk.length - 2}개` : '')); }
+  const k = p.k.slice().sort((a, b) => (KSCORE[b] || 0) - (KSCORE[a] || 0))[0]; if (KSCORE[k]) { s += KSCORE[k]; why.push(k); }
+  const x = PTX.get(p); if (d.codes.includes('1.2') && x.mouse) { s += 5; why.push('마우스'); } if (d.codes.includes('3.1') && x.cancer) { s += 5; why.push('암'); }
+  if (!p.pre) { s += 5; why.push('동료평가'); } if (p.y >= 2024) { s += 5; why.push(String(p.y)); }
+  const src = pIn(p); if (src) { const b = src.replace(/^\[[^\]]*\]\s*/, '').split(' — ')[0]; tags.push('입력: ' + (b.length > 36 ? b.slice(0, 36).trim() + '…' : b)); if (/BAM|행렬|VCF/i.test(src)) tags.push('FASTQ에서 가공 필요'); }
+  return {p, score: s, why, tags, kinds: []};
+}
+const PRC = new Map();
+function papersFor(d) { if (!PRC.has(d)) PRC.set(d, PAPERS.map(p => paperRel(d, p)).filter(r => r.score).sort((a, b) => b.score - a.score || b.p.y - a.p.y || a.p.m.localeCompare(b.p.m))); return PRC.get(d); }
+function dataFor(p) { return DB.data.map(e => ({...paperRel(e, p), e})).filter(r => r.score).sort((a, b) => byOrig(a.e, b.e) || b.score - a.score || String(b.e.date || '').localeCompare(String(a.e.date || ''))); }
+const ptags = r => r.tags.map(x => `<span class="rwhy pin"${x.startsWith('입력') ? ` title="${esc(pIn(r.p))}"` : ''}>${esc(x)}</span>`).join('');
+function precBox(d) {
+  if (!dTechs(d).length) return '<div class="small">실험 기법 번호(5.1~5.5)가 없어 추천할 수 없음</div>';
+  const rs = papersFor(d);
+  return `<ul>${rs.slice(0, 5).map(r => `<li class="prc"><button class="pm" type="button" data-paper="${r.p.n}">${esc(r.p.m)}</button> ${rbar(r.score)}<br>${rwhy(r)}${ptags(r)}</li>`).join('')}</ul>${rs.length > 5 ? `<button class="tlink pmore" type="button" data-prec="${d.id}">상위 10편 표로 보기</button>` : ''}`;
+}
+function openPrec(id) {
+  const d = DS(id); if (!d) return; const rs = papersFor(d), top = rs.slice(0, 10);
+  openDrawer(`<span class="lab m">추천 AI 모델 논문</span><h3>${esc(d.id)}</h3><p>${esc(d.title)}</p>`,
+    `<p class="small">같은 실험 기법의 논문 ${rs.length}편 중 점수가 높은 ${top.length}편. 행을 누르면 논문 상세가 열림. <a class="tlink" href="#/method">점수 계산 방법</a></p><div class="rwrap"><table class="rt"><thead><tr>${TH('모델')}${TH('점수')}${TH('추천 이유')}${TH('연도')}</tr></thead><tbody>${top.map(r => `<tr data-paper="${r.p.n}"><td><button class="pm" type="button">${esc(r.p.m)}</button><div class="small">${esc(r.p.d)}</div></td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}${ptags(r)}</td><td>${r.p.y}</td></tr>`).join('')}</tbody></table></div>${d.auto ? '<p class="small">이 데이터의 기법과 과제는 자동으로 붙인 값이라 틀릴 수 있음.</p>' : ''}`);
+}
+function paperData(p) {
+  const rs = dataFor(p), top = rs.slice(0, 10);
+  return `<h4 class="pfh">이 모델에 맞는 K-BDS 데이터</h4>${top.length ? `<p class="small">같은 실험 기법의 데이터 ${rs.length.toLocaleString()}개 중 상위 ${top.length}개. 원본 조사 데이터를 먼저 두고, 그다음 점수가 높은 순으로 보여 줌. 행을 누르면 데이터 카드로 이동.</p><div class="rwrap"><table class="rt"><thead><tr>${TH('데이터')}${TH('점수')}${TH('추천 이유')}</tr></thead><tbody>${top.map(r => `<tr data-go="${r.e.id}"><td><span class="mono">${r.e.id}</span>${r.e.auto ? ' <span class="small" style="color:#92400e">자동</span>' : ''}<div class="small">${esc(r.e.title)}</div></td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">같은 실험 기법의 데이터가 없음.</p>'}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-prec]'); if (b) openPrec(b.dataset.prec); });
 function viewPapers() {
   const years = [...new Set(PAPERS.map(p => p.y))].sort((a, b) => b - a), kinds = [...new Set(PAPERS.flatMap(p => p.k))];
   return phero('<a href="#/">홈</a> / AI 모델 논문', `AI 모델 논문 ${PAPERS.length}편`, '시퀀싱 데이터에 쓰는 AI 모델의 논문을 정리한 목록. 모델마다 필요한 파일과 적용 한계를 보고, 이어지는 AI 과제와 K-BDS 데이터로 넘어갈 수 있음.')
@@ -1991,7 +2036,7 @@ function initPapers(arg) {
   $('#pq').addEventListener('input', draw); ['#pt','#pk','#py','#pp','#pf'].forEach(s => $(s).addEventListener('change', draw));
   draw(); if (/^\d+$/.test(arg || '')) openPaper(+arg);
 }
-document.addEventListener('click', e => { const tr = e.target.closest('tr[data-paper]'); if (tr && !e.target.closest('a')) openPaper(+tr.dataset.paper); });
+document.addEventListener('click', e => { const tr = e.target.closest('[data-paper]'); if (tr && !e.target.closest('a')) openPaper(+tr.dataset.paper); });
 
 // ================= router =================
 const RUNMAP = {'run-de':'treatment-response-prediction','run-sc':'cell-type-classification','run-pk':'accessibility-peak-classification','run-ch':'chromatin-state-classification'};

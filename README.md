@@ -1,8 +1,67 @@
 # K-BDS 유전체 AI 갤러리 (시제품)
 
-K-BDS 공개 데이터를 찾고 고르고 분석 도구에 바로 쓰는 흐름을 보여 주는 개인 시제품임. **K-BDS 공식 서비스가 아님.**
+**사이트 바로가기: https://yejinee832.github.io/genome-ai-gallery-/**
 
-- 사이트: GitHub Pages로 공개 (`index.html` 한 파일)
-- 쓴 데이터: K-BDS 공개 목록의 메타데이터, Ensembl 공개 주석, GEO에 공개된 처리 파일의 요약 값
-- 원본 내용: 조혜인 선생님의 Genomic AI Data Gallery
-- 작성: 장예진 (아주대학교), 2026-11
+K-BDS(국가 바이오 데이터 스테이션) 공개 데이터를 찾고, 고르고, 분석 도구에 바로 넣어 보는 흐름을 보여 주는 개인 시제품임. **K-BDS 공식 서비스가 아님.**
+
+![첫 화면](docs/screenshots/home.jpg)
+
+## 사이트에서 볼 수 있는 것
+
+| 메뉴 | 내용 |
+|---|---|
+| 실험 기법 | WGS/WES, Bulk RNA-seq, scRNA-seq, ATAC-seq, ChIP-seq 5가지 기법 |
+| AI 과제 | 기법마다 이어지는 AI 과제 25개 (과학적 질문, 입력과 출력 데이터 형식) |
+| 데이터셋 | 과제에 쓸 수 있는 K-BDS 후보 데이터셋과 기록된 메타데이터 문제 |
+| K-BDS에서 찾기 | K-BDS 공식 Open API로 받은 공개 과제 3,721개를 검색하고 맞는 데모로 넘어감 |
+| 분석 도구 | 많이 쓰는 분석 도구마다 넣을 수 있는 K-BDS 데이터, 결합 통계, 실제 실행에 필요한 K-BDS API 현황 |
+| 내 데이터 공간 | 내 파일에 범주 번호를 붙여 K-BDS 데이터와 나란히 보는 화면 (데모, 파일 내용은 읽지 않음) |
+| 신뢰도 | 데이터마다 붙인 시범 신뢰도 등급 |
+
+홈 화면의 동그라미 연결도에서 범주(생물종, 시료 유형, 질병, 조직과 장기, 연구 성격, 파일 형식)를 누르면 그 범주의 데이터 표가 열림.
+
+## K-BDS에서 찾기
+
+![K-BDS에서 찾기](docs/screenshots/kbds.jpg)
+
+2026-12-02에 K-BDS 공식 검색 Open API로 받은 목록을 사이트 안에 넣어 둔 것임. 실시간 연결은 아니고, 인증키나 제출자 개인 정보는 들어 있지 않음.
+
+## 분석 데모 6개
+
+각 AI 과제 페이지의 "이 과제 실행해 보기"를 누르면 열림. 유전자 이름, Ensembl ID, 좌표는 Ensembl 공개 주석에서 받은 실제 값임. "실제 데이터" 표시가 없는 점수와 호출 값은 계산하지 않은 보기용 예시 값임.
+
+| 데모 | 도구 | 바로가기 |
+|---|---|---|
+| 스플라이싱 예측 | SpliceAI | [#/run](https://yejinee832.github.io/genome-ai-gallery-/#/run) |
+| 변이 호출 | DeepVariant | [#/run-dv](https://yejinee832.github.io/genome-ai-gallery-/#/run-dv) |
+| 처리 반응 예측 (차등 발현) | DESeq2 | [#/run-de](https://yejinee832.github.io/genome-ai-gallery-/#/run-de) |
+| 세포 유형 분류 | Scanpy | [#/run-sc](https://yejinee832.github.io/genome-ai-gallery-/#/run-sc) |
+| 접근성 피크 분류 | MACS | [#/run-pk](https://yejinee832.github.io/genome-ai-gallery-/#/run-pk) |
+| 크로마틴 상태 나누기 (생쥐 GRCm39) | ChromHMM | [#/run-ch](https://yejinee832.github.io/genome-ai-gallery-/#/run-ch) |
+
+| 스플라이싱 예측 | 변이 호출 |
+|---|---|
+| ![SpliceAI 데모](docs/screenshots/splice.jpg) | ![DeepVariant 데모](docs/screenshots/dv.jpg) |
+| **차등 발현** (GEO 공개 파일로 실제 계산) | **세포 유형 분류** (GEO 공개 파일로 실제 계산) |
+| ![DESeq2 데모](docs/screenshots/de.jpg) | ![Scanpy 데모](docs/screenshots/sc.jpg) |
+| **접근성 피크** | **크로마틴 상태** |
+| ![MACS 데모](docs/screenshots/pk.jpg) | ![ChromHMM 데모](docs/screenshots/ch.jpg) |
+
+## 쓴 데이터
+
+- K-BDS 공개 목록의 메타데이터 (공식 검색 Open API, 2026-12-02 받음)
+- Ensembl 공개 주석 (GRCh38, 생쥐 GRCm39)
+- NCBI GEO에 공개된 처리 파일 (GSE291852, GSE203099)의 요약 값
+- 과제와 기법 내용의 원본: 조혜인 선생님의 Genomic AI Data Gallery
+
+환자 데이터나 개인 정보는 들어 있지 않음.
+
+## 파일 구성
+
+- `index.html`: 사이트 전체 (CSS, JS, 데이터가 한 파일에 들어 있고, 주소 뒤 `#/...`로 페이지를 바꿈)
+- `docs/screenshots/`: 이 README에 쓴 화면
+- `.nojekyll`: GitHub Pages가 파일을 그대로 내보내게 함
+
+## 작성
+
+장예진 (아주대학교), 2026-11 ~ 12

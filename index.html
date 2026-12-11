@@ -591,12 +591,29 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 
 .rsc{display:inline-block;width:70px;height:8px;border-radius:4px;background:#e5edf9;vertical-align:middle;margin-right:6px;overflow:hidden}.rsc i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#1a6fe0)}.rsn{font:600 12px var(--mono);color:#16204a}
 .rwhy,.rkind{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin:1px 4px 1px 0;background:#f1f5f9;color:#475569;white-space:nowrap}.rkind{font-weight:600}.rkind.rep{background:#dbeafe;color:#1e40af}.rkind.omx{background:#ede9fe;color:#5b21b6}.rkind.comb{background:#dcfce7;color:#166534}
+
+.subnav { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+.subnav .in { max-width:1200px; margin:0 auto; padding:0 16px; display:flex; gap:4px; align-items:center; overflow-x:auto; }
+.subnav b { font-size:13px; color:#6b7280; margin-right:10px; white-space:nowrap; }
+.subnav a { padding:11px 14px; font:600 14px var(--sans); color:#374151; text-decoration:none; border-bottom:3px solid transparent; white-space:nowrap; }
+.subnav a.on { color:#1a6fe0; border-bottom-color:#1a6fe0; }
+.qbox2 textarea { width:100%; box-sizing:border-box; font:15px var(--sans); padding:10px 12px; border:1px solid var(--line); border-radius:10px; resize:vertical; }
+.qex { margin:8px 0; display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:#6b7280; } .qex .pl { background:#eef4ff; color:#1a4fa0; border-color:#cfe0fb; cursor:pointer; }
+.qsteps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; } @media (max-width:900px) { .qsteps { grid-template-columns:1fr 1fr; } }
+.qst { background:#eef5ff; border:1px solid #cfe0fb; border-radius:14px; padding:12px 14px; font-size:13px; } .qst ul { margin:6px 0 0; padding-left:16px; } .qst p { margin:6px 0 0; }
+.qh { font-weight:800; color:#16204a; font-size:14px; } .qbig { font:800 28px var(--sans); color:#1a6fe0; } .qbig span { font:500 12px var(--sans); color:#4b5563; margin-left:6px; }
+.qck { list-style:none; padding-left:0 !important; } .qck li { margin:3px 0; } .qy,.qn,.qq { display:inline-block; width:18px; font-weight:800; } .qy { color:#16a34a; } .qn { color:#dc2626; } .qq { color:#9ca3af; }
+.qllm { margin-top:8px; display:inline-block; font-size:11px; padding:2px 8px; border-radius:9px; background:#fff; border:1px dashed #94a3b8; color:#475569; }
+.qsum { background:#f8fafc; border-left:4px solid #1a6fe0; padding:10px 12px; border-radius:6px; font-size:14px; margin-bottom:10px; } .qsum b { color:#1a6fe0; margin-right:6px; }
+.qcard { display:flex; gap:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:8px; } .qcard h4 { margin:4px 0 2px; font-size:15px; }
+.qrk { flex:none; width:30px; height:30px; border-radius:50%; background:#1a6fe0; color:#fff; display:grid; place-items:center; font-weight:800; }
+.mflow { margin:0; padding-left:20px; font-size:13.5px; line-height:1.7; }
 </style>
 </head>
 <body>
 <div class="nav"><div class="util"><a href="https://kbds.re.kr/" target="_blank" rel="noopener">K-BDS 사이트 ↗</a><a href="#/about">출처와 안내</a><span>시제품 (K-BDS 공식 서비스 아님)</span></div><div class="in">
   <a class="logo" href="#/"><span class="lg1">K-BDS</span><span class="lg2"><small>시제품 (공식 서비스 아님)</small>유전체 AI 갤러리</span></a>
-  <nav id="mainnav"><a href="#/techs" data-r="techs">실험 기법</a><a href="#/tasks" data-r="tasks">AI 과제</a><a href="#/data" data-r="data">데이터셋</a><a href="#/kbds" data-r="kbds">K-BDS에서 찾기</a><a href="#/tools" data-r="tools">분석 도구</a><a href="#/papers" data-r="papers">AI 모델 논문</a><a href="#/space" data-r="space">내 데이터 공간</a><a href="#/method" data-r="method">연관성</a></nav>
+  <nav id="mainnav"><a href="#/explore" data-r="explore">데이터 탐색</a><a href="#/match" data-r="match">결측 보완 분석</a><a href="#/techs" data-r="techs">기법과 AI 과제</a><a href="#/tools" data-r="tools">분석 도구와 AI 모델</a><a href="#/method" data-r="method">연관성</a></nav>
 </div></div>
 <div id="view"></div>
 <div class="drawer-bg" id="dbg"></div>
@@ -696,10 +713,10 @@ function kvPattern() {
   return `<svg class="kvbg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">${h}</svg>`;
 }
 const KCARDS = [
-  ['AI 과제', '실험 기법 5개에서 이어지는 AI 과제 25개와 쓸 수 있는 K-BDS 데이터를 봄.', '#/tasks', '<path d="M5 18h14M7 18V9l5-4 5 4v9M10 18v-5h4v5"/>'],
-  ['데이터 탐색', '범주 번호로 데이터를 거르고, 연관성 점수 순으로 연관 데이터를 추천받음.', '#/data', '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 10v9"/>'],
-  ['분석 도구', '많이 쓰는 도구와 결합 통계 분석을 K-BDS 데이터에 바로 씀.', '#/tools', '<path d="M4 18l5-6 4 3 6-8"/><circle cx="19" cy="7" r="1.5"/>'],
-  ['내 데이터 공간', '내 파일을 올리고 범주 번호를 붙여 K-BDS 데이터와 나란히 봄.', '#/space', '<path d="M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.6-1.5A4 4 0 0117 18z"/><path d="M12 16v-6M9.5 12.5L12 10l2.5 2.5"/>']
+  ['모듈 1. 데이터 탐색', '연구 질문을 문장으로 넣으면 조건을 뽑아 K-BDS에서 찾고, 후보를 골라 추천과 요약을 보여 줌.', '#/explore', '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'],
+  ['모듈 2. 결측 보완 분석', '내 환자 데이터와 비슷한 아형의 세포주, 오가노이드 데이터를 K-BDS에서 찾아 없는 층을 채움.', '#/match', '<circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/><path d="M11.5 12h1"/>'],
+  ['기법과 AI 과제', '실험 기법 5개와 이어지는 AI 과제 25개, 과제별 실행 데모를 봄.', '#/techs', '<path d="M5 18h14M7 18V9l5-4 5 4v9M10 18v-5h4v5"/>'],
+  ['분석 도구와 AI 모델', '많이 쓰는 도구, AI 모델 논문 178편, 데이터에 맞는 논문 추천, 결합 통계를 한곳에서 봄.', '#/tools', '<path d="M4 18l5-6 4 3 6-8"/><circle cx="19" cy="7" r="1.5"/>']
 ];
 function viewHome() {
   const nIss = DB.data.reduce((a,d) => a + d.md, 0);
@@ -1977,7 +1994,7 @@ function openPaper(n) {
 // ---- 데이터에 맞는 논문 추천 ----
 const CODETECH = {'5.1':'wgs-wes','5.2':'bulk-rna-seq','5.3':'sc-rna-seq','5.4':'atac-seq','5.5':'chip-seq'};
 const KSCORE = {'직접 대응':15, '관련 모델':8, '설계 근거':3};
-const PTX = new Map(PAPERS.map(p => { const s = [p.t, p.d, p.lim].join(' '); return [p, {mouse: /mouse|마우스|생쥐/i.test(s), cancer: /cancer|tumou?r|종양|암(?!호|묵|시)/i.test(s)}]; }));
+const PTX = new Map(PAPERS.map(p => { const s = [p.t, p.d, p.lim].join(' '); return [p, {mouse: /mouse|마우스|생쥐/i.test(s), cancer: /cancer|tumou?r|종양|암(?!호|묵|시)/i.test(s.replace(/비암\S*|암이 아닌\S*|non-?cancer\S*|non-?tumou?r\S*/gi, ''))}]; }));
 const dTechs = d => d.codes.map(c => CODETECH[c]).filter(Boolean);
 // 기본 파일 칸이 파일 이름이 아니라 긴 설명이면 모델 입력 파일 칸을 씀
 const pIn = p => !p.base || p.base.length > 60 || /github|가중치|논문|코드/i.test(p.base) ? p.inp || '' : p.base;
@@ -1987,6 +2004,7 @@ function paperRel(d, p) {
   const tk = Object.keys(d.tasks).filter(x => p.tk.includes(x)); if (tk.length) { s += 25; why.push('같은 과제: ' + tk.slice(0, 2).map(x => TASKS[x].ko).join(', ') + (tk.length > 2 ? ` 외 ${tk.length - 2}개` : '')); }
   const k = p.k.slice().sort((a, b) => (KSCORE[b] || 0) - (KSCORE[a] || 0))[0]; if (KSCORE[k]) { s += KSCORE[k]; why.push(k); }
   const x = PTX.get(p); if (d.codes.includes('1.2') && x.mouse) { s += 5; why.push('마우스'); } if (d.codes.includes('3.1') && x.cancer) { s += 5; why.push('암'); }
+  if (d.codes.includes('1.3') && !d.codes.includes('1.1') && !d.codes.includes('1.2')) { s -= 20; why.push('생물종 다름 (사람, 마우스 모델)'); }
   if (!p.pre) { s += 5; why.push('동료평가'); } if (p.y >= 2024) { s += 5; why.push(String(p.y)); }
   const src = pIn(p); if (src) { const b = src.replace(/^\[[^\]]*\]\s*/, '').split(' — ')[0]; tags.push('입력: ' + (b.length > 36 ? b.slice(0, 36).trim() + '…' : b)); if (/BAM|행렬|VCF/i.test(src)) tags.push('FASTQ에서 가공 필요'); }
   return {p, score: s, why, tags, kinds: []};
@@ -2038,6 +2056,175 @@ function initPapers(arg) {
 }
 document.addEventListener('click', e => { const tr = e.target.closest('[data-paper]'); if (tr && !e.target.closest('a')) openPaper(+tr.dataset.paper); });
 
+// ================= 메뉴 묶음 (상단 메뉴 5개 + 안쪽 탭) =================
+const GROUPS = [
+  {r:'explore', t:'데이터 탐색', tabs:[['explore','AI 에이전트 탐색'],['data','데이터셋 둘러보기'],['kbds','K-BDS 전체 목록']]},
+  {r:'match', t:'결측 보완 분석', tabs:[['match','Human-Model 매칭'],['space','내 데이터 공간']]},
+  {r:'techs', t:'기법과 AI 과제', tabs:[['techs','실험 기법'],['tasks','AI 과제']]},
+  {r:'tools', t:'분석 도구와 AI 모델', tabs:[['tools','분석 도구'],['papers','AI 모델 논문'],['prec','데이터에 맞는 논문'],['stats','결합 통계']]},
+  {r:'method', t:'연관성', tabs:[]}];
+const GROUP_OF = {explore:'explore', data:'explore', kbds:'explore', match:'match', space:'match', techs:'techs', tech:'techs', tasks:'techs', task:'techs', run:'techs', 'run-dv':'techs', 'real-de':'techs', 'real-sc':'techs', tools:'tools', papers:'tools', stats:'tools', prec:'tools', method:'method'};
+function subnav(r) {
+  const g = GROUPS.find(x => x.r === (GROUP_OF[r] || (RUNMAP[r] ? 'techs' : ''))); if (!g || !g.tabs.length) return '';
+  const cur = {tech:'techs', task:'tasks', run:'tasks', 'run-dv':'tasks', 'real-de':'tasks', 'real-sc':'tasks', prec:'prec'}[r] || (RUNMAP[r] ? 'tasks' : r);
+  return `<div class="subnav"><div class="in"><b>${g.t}</b>${g.tabs.map(([k, l]) => `<a href="#/${k}" class="${k === cur ? 'on' : ''}">${l}</a>`).join('')}</div></div>`;
+}
+
+// ================= 모듈 1. AI 에이전트 기반 데이터 탐색 =================
+// LLM 단계는 규칙으로 흉내 냄 (실제 LLM 호출 없음, 키 없음)
+const QDIS = [
+  {l:'췌장암 (PDAC)', q:/pdac|췌장|pancrea/i, t:/pancrea|췌장|pdac/i, codes:['3.1']},
+  {l:'대장암', q:/대장암|직장암|colorectal|colon cancer|\bcrc\b/i, t:/colorectal|colon|rectal|대장|직장|\bcrc\b/i, codes:['3.1','4.2']},
+  {l:'폐암', q:/폐암|lung cancer|nsclc|luad/i, t:/lung|폐/i, codes:['3.1']},
+  {l:'위암', q:/위암|gastric|stomach cancer/i, t:/gastric|stomach|위암/i, codes:['3.1']},
+  {l:'간암', q:/간암|hepatocellular|hcc|liver cancer/i, t:/hepatocell|liver|\bhcc\b|간암/i, codes:['3.1']},
+  {l:'유방암', q:/유방암|breast cancer/i, t:/breast|유방/i, codes:['3.1']},
+  {l:'갑상선암', q:/갑상선|thyroid/i, t:/thyroid|갑상선/i, codes:['3.1']},
+  {l:'신경 질환', q:/알츠하이머|치매|파킨슨|alzheimer|dementia|parkinson/i, t:/alzheimer|dementia|parkinson|치매|알츠하이머|파킨슨/i, codes:['3.3']}];
+const QASSAY = [
+  {l:'scRNA-seq', q:/scrna|single[- ]?cell rna|단일세포/i, t:/single[- ]?cell|scrna|10x genomics|chromium/i, code:'5.3', dt:'전사체'},
+  {l:'snRNA-seq', q:/snrna|single[- ]?nucle|단일핵/i, t:/single[- ]?nucle|snrna/i, code:'5.3', dt:'전사체'},
+  {l:'Bulk RNA-seq', q:/bulk|(?<!sc|sn)rna-?seq(?!.*(sc|sn)rna)|전사체 시퀀싱/i, t:/rna-?seq|transcriptom|전사체/i, code:'5.2', dt:'전사체'},
+  {l:'WGS/WES', q:/wgs|wes|whole[- ]?(genome|exome)|전장 ?유전체|엑솜|변이/i, t:/whole[- ]?(genome|exome)|\bwgs\b|\bwes\b|exome|전장|엑솜/i, code:'5.1', dt:'유전체'},
+  {l:'ATAC-seq', q:/atac/i, t:/atac/i, code:'5.4', dt:'후성유전체'},
+  {l:'ChIP-seq', q:/chip-?seq|cut&tag|히스톤/i, t:/chip-?seq|cut&tag|histone|히스톤/i, code:'5.5', dt:'후성유전체'}];
+const QSP = [{l:'사람', q:/환자|사람|human|patient/i, code:'1.1'}, {l:'마우스', q:/마우스|생쥐|mouse|murine/i, code:'1.2'}];
+const QSMP = [{l:'환자 조직', q:/조직|tissue|생검|종양/i, code:'2.1'}, {l:'세포주', q:/세포주|cell ?line/i, code:'2.3'}, {l:'오가노이드', q:/오가노이드|organoid/i, code:'2.4'}];
+const QSTOP = new Set(['PDAC','RNA','DNA','WGS','WES','ATAC','CHIP','SEQ','CRC','HCC','NSCLC','LUAD','KRA','KAP','API','LLM','AI','CUT','TAG','TF']);
+const QEX = ['PDAC 조직에서 scRNA-seq이랑 snRNA-seq을 수행했을 때, KRAS 발현량이 다른지 확인하기 위한 데이터 추천해줘.',
+  '대장암 환자 유래 오가노이드에서 WES로 APC, KRAS 변이를 본 데이터 찾아줘.',
+  '알츠하이머 환자 뇌에서 snRNA-seq 한 데이터 있어?'];
+function qParse(q) {
+  const dis = QDIS.filter(x => x.q.test(q)), assays = QASSAY.filter(x => x.q.test(q));
+  // scRNA나 snRNA가 있으면 Bulk는 빼고 봄
+  const as = assays.some(a => a.code === '5.3') ? assays.filter(a => a.code !== '5.2') : assays;
+  const genes = [...new Set((q.match(/\b[A-Z][A-Z0-9]{1,6}\b/g) || []).filter(g => !QSTOP.has(g) && !/^(SC|SN)/.test(g) && /[A-Z]{2}/.test(g)))];
+  return {q, dis, assays:as, sp:QSP.filter(x => x.q.test(q)), smp:QSMP.filter(x => x.q.test(q)), genes, dtype:[...new Set(as.map(a => a.dt))]};
+}
+const KROW = new Map(KB.rows.map(r => [r[0], r]));
+const qText = id => { const r = KROW.get(id); return r ? [r[1], r[4], r[8], r[9]].join(' ') : ''; };
+function qNum(id) {
+  const t = qText(id), m = t.match(/(\d[\d,]*)\s*(patients?|samples?|subjects?|donors?|individuals?|organoids?|mice|명|개 시료|명의)/i);
+  const c = t.match(/(\d[\d,]*)\s*(single[- ])?(cells|nuclei|개 세포)/i);
+  return {n: m ? +m[1].replace(/,/g, '') : null, unit: m ? m[2] : '', cells: c ? +c[1].replace(/,/g, '') : null};
+}
+function qSearch(P) {
+  return DB.data.map(d => {
+    const t = qText(d.id) + ' ' + d.title; let s = 0; const hit = [], miss = [];
+    P.dis.forEach(x => { if (x.t.test(t)) { s += 40; hit.push(x.l); } else miss.push(x.l); });
+    const am = P.assays.map(a => a.t.test(t) || (a.code !== '5.3' && d.codes.includes(a.code)) || (a.code === '5.3' && d.codes.includes('5.3') && !P.assays.some(b => b !== a && b.code === '5.3')));
+    P.assays.forEach((a, i) => { if (am[i]) { s += 40 / P.assays.length; hit.push(a.l); } else miss.push(a.l); });
+    P.sp.forEach(x => { if (d.codes.includes(x.code)) s += 10; });
+    P.smp.forEach(x => { if (d.codes.includes(x.code)) { s += 10; hit.push(x.l); } });
+    const num = qNum(d.id), r = KROW.get(d.id) || [];
+    const ck = {same: P.assays.length > 1 ? am.every(Boolean) : null, many: num.n !== null ? num.n >= 6 : null, pub: !!(r[7] || d.link >= .5)};
+    const pri = s + (ck.same ? 15 : 0) + (ck.many ? 10 : 0) + (ck.pub ? 5 : 0);
+    return {d, s, pri, hit, miss, num, ck, am};
+  }).filter(x => x.s > 0 && (!P.dis.length || x.hit.some(h => P.dis.some(y => y.l === h)))).sort((a, b) => b.pri - a.pri || byOrig(a.d, b.d));
+}
+function viewExplore() {
+  return phero('<a href="#/">홈</a> / 데이터 탐색', '모듈 1. AI 에이전트 기반 데이터 탐색', '연구 질문을 문장으로 넣으면 조건을 뽑고, K-BDS 공개 과제에서 찾아 우선순위를 매긴 뒤 추천 데이터와 요약을 보여 줌.')
+  + `<div class="wrap"><div class="dwarn" style="margin-top:16px"><b>데모 안내</b>: 조건 추출과 요약은 실제 LLM이 아니라 정해 둔 규칙(단어 사전)으로 흉내 낸 것임. 검색 대상은 ${esc(KB.api.asof)}에 K-BDS 공식 Open API로 받은 공개 과제 ${KB.total.toLocaleString()}개의 제목과 설명임. 샘플 수는 과제 설명에 적힌 숫자만 읽으며, 유전자 발현 확인은 파일 접근 API가 생겨야 가능함.</div>
+    <div class="box qbox2"><h3>연구 질문</h3><textarea id="qin" rows="3">${esc(QEX[0])}</textarea>
+      <div class="qex">예시: ${QEX.map((x, i) => `<button class="pl qx" data-i="${i}">${['PDAC 단일세포','대장암 오가노이드','알츠하이머 단일핵'][i]}</button>`).join('')}</div>
+      <button class="runb" id="qrun">▶ AI 에이전트 실행</button></div>
+    <div id="qflow"></div><div id="qres"></div></div>`;
+}
+function initExplore() {
+  $$('.qx').forEach(b => b.onclick = () => { $('#qin').value = QEX[+b.dataset.i]; qRun(); });
+  $('#qrun').onclick = qRun; qRun();
+}
+function qRun() {
+  const P = qParse($('#qin').value), R0 = qSearch(P), R = P.assays.length ? R0.filter(x => x.am.some(Boolean)) : R0, rest = P.assays.length ? R0.filter(x => !x.am.some(Boolean)) : [], top = R.slice(0, 5);
+  const li = (k, v) => `<li><b>${k}</b>: ${v.length ? v.map(esc).join(', ') : '<span class="small">질문에 없음</span>'}</li>`;
+  const ok = v => v === null ? '<span class="qq">?</span>' : v ? '<span class="qy">✓</span>' : '<span class="qn">✗</span>';
+  const nSame = R.filter(x => x.ck.same).length;
+  $('#qflow').innerHTML = `<div class="qsteps">
+    <div class="qst"><div class="qh">① 질문 조건 추출</div><ul>${li('질병', P.dis.map(x => x.l))}${li('기법', P.assays.map(x => x.l))}${li('유전자', P.genes)}${li('데이터 유형', P.dtype)}${P.sp.length || P.smp.length ? li('대상', [...P.sp, ...P.smp].map(x => x.l)) : ''}</ul></div>
+    <div class="qst"><div class="qh">② K-BDS 데이터 탐색</div><p>공개 과제 ${DB.data.length.toLocaleString()}개의 제목, 국문 제목, 설명, 범주 번호에서 질병과 기법 조건을 찾음.</p><p class="qbig">${R.length}<span>개 과제가 질병과 기법에 맞음</span></p>${rest.length ? `<p class="small">기법은 다르고 질병만 맞는 과제 ${rest.length}개는 따로 둠</p>` : ''}</div>
+    <div class="qst"><div class="qh">③ 데이터 후보 선정</div><ul class="qck"><li>${ok(P.assays.length > 1 ? nSame > 0 : null)} 한 과제에서 요청 기법을 모두 했는가? (${P.assays.length > 1 ? nSame + '개' : '기법 하나라 해당 없음'})</li><li>${ok(null)} 샘플 수가 충분한가? (설명에 적힌 수로 6 이상)</li><li>${ok(null)} 논문이 연결돼 확인할 수 있는가?</li></ul><p class="small">조건 일치 점수에 세 가지를 더해 순서를 매김.</p></div>
+    <div class="qst"><div class="qh">④ 추천과 요약</div><p>${top.length ? `상위 ${top.length}개를 아래에 추천함.` : '조건에 맞는 과제가 없음.'}</p><div class="qllm">LLM 자리 (지금은 규칙)</div></div></div>`;
+  const tagA = x => x.d.codes.filter(c => c.startsWith('5.')).map(c => `<span class="ptag">${DB.codes[c]}</span>`).join('');
+  const card = (x, i) => { const r = KROW.get(x.d.id) || []; const n = x.num;
+    return `<div class="qcard"><div class="qrk">${i + 1}</div><div style="flex:1"><a class="id" href="${x.d.url}" target="_blank" rel="noopener">${x.d.id} ↗</a> ${tagA(x)}${x.d.auto ? '' : '<span class="acc" style="background:#e0ecff;color:#1a4fa0">원본 조사</span>'}
+      <h4>${esc(r[4] || x.d.title)}</h4><div class="small">${esc(r[4] && r[4] !== x.d.title ? x.d.title : (r[1] && r[1] !== (r[4] || x.d.title) ? r[1] : ''))}</div>
+      <ul class="qck"><li>${ok(x.ck.same)} 요청 기법 ${P.assays.length ? x.am.filter(Boolean).length + '/' + P.assays.length : '-'}${x.miss.length ? ` <span class="small">(못 찾음: ${x.miss.map(esc).join(', ')})</span>` : ''}</li>
+      <li>${ok(x.ck.many)} 샘플 ${n.n !== null ? `${n.n.toLocaleString()} ${esc(n.unit)}` : '설명에 없음 (확인 필요)'}${n.cells ? `, 세포 ${n.cells.toLocaleString()}개` : ''}</li><li>${ok(x.ck.pub)} 논문 ${r[7] ? 'PubMed ' + esc(r[7]) : x.ck.pub ? '연결됨' : '연결 안 됨'}</li></ul>
+      <div class="acts"><a href="#/data/${x.d.id}">데이터 카드</a><button class="rbtn" data-prec="${x.d.id}">맞는 AI 모델 논문</button></div></div></div>`; };
+  const sum = top.length ? `질문 조건(${[...P.dis.map(x => x.l), ...P.assays.map(x => x.l)].join(', ')})에 맞는 K-BDS 공개 과제는 ${R.length}개임. ${P.assays.length > 1 ? `요청한 기법을 한 과제에서 모두 한 곳은 ${nSame}개${nSame ? `이고, 1순위는 ${top[0].d.id}임` : `이고, ${P.assays.filter((a, i) => !R.some(x => x.am[i])).map(a => a.l).join(', ') || '두 기법'}${P.assays.some((a, i) => !R.some(x => x.am[i])) ? '은 K-BDS 공개 과제에서 찾지 못해 다른 저장소(GEO 등)와 짝지어야 함' : '은 서로 다른 과제를 짝지어 비교해야 함'}`}. ` : `1순위는 ${top[0].d.id}임. `}${P.genes.length ? (/변이|mutation|variant/i.test(P.q) ? `${P.genes.join(', ')} 변이 여부는 목록 정보만으로는 알 수 없으므로, 고른 과제의 VCF나 BAM을 받아 확인해야 함 (K-BDS 파일 접근 API 필요). ` : `${P.genes.join(', ')} 발현 차이는 목록 정보만으로는 알 수 없으므로, 고른 과제의 발현 행렬을 받아 확인해야 함 (K-BDS 파일 접근 API 필요). `) : ''}샘플 수가 "설명에 없음"인 과제는 K-BDS 페이지에서 BioSample 수를 확인해야 함.` : '질병이나 기법 단어를 바꿔 다시 물어보세요.';
+  $('#qres').innerHTML = `<div class="box"><h3>질문 기반 데이터 추천 <span class="en">상위 ${top.length}개</span></h3><div class="qsum"><b>요약</b> ${esc(sum)}</div>${top.map(card).join('')}
+    ${R.length > 5 ? `<details class="orig"><summary>조건에 맞는 나머지 ${R.length - 5}개 보기</summary>${dataTable(R.slice(5, 60).map(x => x.d))}</details>` : ''}${rest.length ? `<details class="orig"><summary>질병만 맞고 기법이 다른 과제 ${rest.length}개 보기 (다른 기법으로 짝지을 때 참고)</summary>${dataTable(rest.slice(0, 60).map(x => x.d))}</details>` : ''}</div>`;
+  $$('#qres table.rt').forEach(sortable);
+}
+
+// ================= 모듈 2. Human-Model matched 결측 보완 =================
+const MODEL_RE = [['세포주', /cell ?lines?|세포주|\bHCT|\bPANC-?1|MIA ?PaCa|\bA549|\bMCF-?7/i, '2.3'], ['오가노이드', /organoid|오가노이드/i, '2.4'], ['PDX', /\bPDX\b|xenograft|이종이식/i, ''], ['마우스 모델', /mouse model|mice|murine|\bKPC\b|GEMM|마우스|생쥐/i, '1.2']];
+const MGENES = {
+  '췌장암 (PDAC)': [['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R273H'],['CDKN2A','ENSG00000147889','결실'],['SMAD4','ENSG00000141646','결실']],
+  '대장암': [['APC','ENSG00000134982','R1450*'],['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R175H'],['PIK3CA','ENSG00000121879','E545K']],
+  'default': [['TP53','ENSG00000141510','R273H'],['KRAS','ENSG00000133703','G12D'],['MYC','ENSG00000136997','증폭'],['CDKN2A','ENSG00000147889','결실']]};
+let MSTATE = {dis:0, assays:['5.2','5.1'], sub:'classical', mut:'KRAS G12D'};
+function viewMatch() {
+  return phero('<a href="#/">홈</a> / 결측 보완 분석', '모듈 2. Human-Model matched 결측 보완 분석', '내 환자 데이터와 비슷한 아형의 모델(세포주, 오가노이드, PDX, 마우스) 데이터를 K-BDS에서 찾고, Reference를 기준으로 모델 사이 차이를 뽑아 환자 데이터에 없는 층을 채움.')
+  + `<div class="wrap"><div class="dwarn" style="margin-top:16px"><b>데모 안내</b>: 환자 데이터는 이 화면에 올리지 않음. 아래 칸은 환자 데이터의 요약 정보(질병, 기법, 아형, 주요 변이)만 받음. 모델 찾기는 K-BDS 공개 과제 목록으로 실제로 하고, 발현, VAF, 후성유전 차이 값은 보기용 예시 값임. 실제로 돌리려면 K-BDS 파일 접근 API와 계산 서버가 필요함.</div>
+    <div class="sgrid" style="margin-top:14px"><div class="box"><h3>사용자 보유 환자 데이터 (요약만)</h3>
+      <label class="small">질병<select id="mdis">${QDIS.map((x, i) => `<option value="${i}" ${i === MSTATE.dis ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
+      <div class="small" style="margin-top:8px">가진 데이터 (기법)</div><div>${[['5.1','WGS/WES'],['5.2','Bulk RNA-seq'],['5.3','scRNA-seq'],['5.4','ATAC-seq'],['5.5','ChIP-seq']].map(([c, l]) => `<label class="small" style="margin-right:10px"><input type="checkbox" class="mas" value="${c}" ${MSTATE.assays.includes(c) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+      <label class="small" style="display:block;margin-top:8px">아형<input id="msub" value="${esc(MSTATE.sub)}" style="width:100%"></label>
+      <label class="small" style="display:block;margin-top:8px">주요 변이<input id="mmut" value="${esc(MSTATE.mut)}" style="width:100%"></label>
+      <div class="qbox2" style="margin-top:10px;padding:10px"><div class="small">질문: "<b id="mq"></b>"</div></div>
+      <button class="runb" id="mrun2" style="margin-top:10px">▶ 비슷한 모델 찾기</button></div>
+    <div class="box"><h3>흐름</h3><ol class="mflow"><li><b>질문과 데이터</b>: 환자 요약과 질문을 받음</li><li><b>K-BDS 탐색</b>: 같은 질병의 세포주, 오가노이드, PDX, 마우스 과제를 Open API 목록에서 찾음</li><li><b>Human-Model matched 데이터셋</b>: 기법과 아형이 맞는 순서로 고름</li><li><b>Reference 기반 차이 추출</b>: 발현, VAF, 후성유전 표지를 같은 Reference(GRCh38)에 맞춰 비교</li><li><b>결측 보완</b>: 환자에게 없는 층(예: ATAC-seq)을 매칭 모델 데이터로 채움</li></ol><div class="qllm">LLM 자리 (지금은 규칙)</div></div></div>
+    <div id="mres2"></div></div>`;
+}
+function mModels() {
+  const D = QDIS[MSTATE.dis];
+  return DB.data.map(d => { const t = qText(d.id) + ' ' + d.title; if (!D.t.test(t)) return null;
+    const kinds = MODEL_RE.filter(([l, re, c]) => re.test(t) || (c && d.codes.includes(c))).map(x => x[0]); if (!kinds.length) return null;
+    const as = d.codes.filter(c => c.startsWith('5.')), share = as.filter(c => MSTATE.assays.includes(c)), extra = as.filter(c => !MSTATE.assays.includes(c));
+    const sub = MSTATE.sub && t.toLowerCase().includes(MSTATE.sub.toLowerCase()) ? 1 : 0;
+    return {d, kinds, share, extra, sub, s: 40 + share.length * 15 + extra.length * 10 + sub * 15 + (/subtype|아형/i.test(t) ? 5 : 0)};
+  }).filter(Boolean).sort((a, b) => b.s - a.s || byOrig(a.d, b.d));
+}
+function initMatch() {
+  const q = () => { const D = QDIS[MSTATE.dis]; $('#mq').textContent = `${D.l} 환자 샘플과 유사한 subtype(${MSTATE.sub || '미지정'})인 모델(세포주) 샘플을 찾아줘.`; };
+  const sync = () => { MSTATE.dis = +$('#mdis').value; MSTATE.assays = $$('.mas:checked').map(x => x.value); MSTATE.sub = $('#msub').value.trim(); MSTATE.mut = $('#mmut').value.trim(); q(); };
+  $$('#mdis,.mas,#msub,#mmut').forEach(x => x.addEventListener('input', sync)); $$('.mas').forEach(x => x.addEventListener('change', sync));
+  $('#mrun2').onclick = () => { sync(); mRun(); }; q(); mRun();
+}
+function mRun() {
+  const M = mModels(), top = M.slice(0, 6), D = QDIS[MSTATE.dis], G2 = MGENES[D.l] || MGENES.default;
+  const have = MSTATE.assays, layers = [['5.2','발현','Gene expression'],['5.1','VAF','Variant allele frequency'],['5.4','열린 크로마틴','Epigenetic mark (ATAC)'],['5.5','히스톤 표지','Epigenetic mark (ChIP)']];
+  const fill = layers.filter(([c]) => !have.includes(c)).map(([c, k, e]) => { const m = top.find(x => x.d.codes.includes(c)); return {c, k, e, m}; });
+  // 보기용 예시 값 (유전자마다 고정)
+  const ex = (g, i) => { const h = [...g].reduce((a, ch) => a + ch.charCodeAt(0), 0) + i * 7; return {fc: ((h % 37) / 10 - 1.6).toFixed(2), vp: (.18 + (h % 30) / 100).toFixed(2), vm: (.35 + (h % 50) / 100).toFixed(2), pk: h % 3 === 0 ? '없음' : h % 3 === 1 ? '있음 (H3K27ac)' : '약함'}; };
+  $('#mres2').innerHTML = `<div class="box"><h3>Human-Model matched 데이터셋 <span class="en">K-BDS 과제 ${M.length}개 중 상위 ${top.length}개</span></h3>
+    ${top.length ? `<div class="rwrap"><table class="rt"><thead><tr>${TH('ID')}${TH('데이터')}${TH('모델 종류')}${TH('겹치는 기법')}${TH('더 있는 기법 (보완 가능)')}${TH('매칭 점수')}</tr></thead><tbody>${top.map(x => `<tr data-go="${x.d.id}"><td class="mono">${x.d.id}</td><td>${esc((KROW.get(x.d.id) || [])[4] || x.d.title)}</td><td>${x.kinds.map(k => `<span class="ptag">${k}</span>`).join('')}</td><td>${x.share.map(c => DB.codes[c]).join(', ') || '–'}</td><td>${x.extra.map(c => `<b>${DB.codes[c]}</b>`).join(', ') || '–'}</td><td data-v="${x.s}" style="white-space:nowrap">${rbar(Math.min(100, x.s))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="small" style="margin-top:6px">매칭 점수: 같은 질병 40 + 겹치는 기법마다 15 + 환자에게 없는 기법마다 10 + 아형 단어가 설명에 있으면 15 (+ subtype 언급 5). 모델 종류는 제목과 설명의 단어로 붙임.</div>` : '<div class="empty">같은 질병의 모델 과제를 찾지 못함</div>'}</div>
+    ${top.length ? `<div class="box"><h3>Reference 기반 모델 간 차이 정보 <span class="dtag">예시 값</span></h3><p class="small" style="margin:0 0 8px">Reference GRCh38 기준. 환자 = 사용자 보유 데이터, 모델 = 1순위 ${top[0].d.id}. 유전자 ID는 Ensembl 실제 값, 숫자는 보기용 예시 값.</p>
+      <div class="rwrap"><table class="rt st"><thead><tr><th>유전자</th><th>Ensembl</th><th>환자 주요 변이</th><th>발현 차이 log2 (모델/환자)</th><th>VAF 환자</th><th>VAF 모델</th><th>후성유전 표지 (모델)</th></tr></thead><tbody>${G2.map(([g, id, mu], i) => { const v = ex(g, i); return `<tr><td><b>${g}</b></td><td class="mono"><a href="https://www.ensembl.org/id/${id}" target="_blank" rel="noopener">${id}</a></td><td>${MSTATE.mut.toUpperCase().includes(g) ? esc(MSTATE.mut) : esc(mu)}</td><td>${v.fc}</td><td>${have.includes('5.1') ? v.vp : '<span class="small">환자 데이터 없음</span>'}</td><td>${v.vm}</td><td>${v.pk}</td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="box"><h3>결측 보완 계획</h3>${fill.length ? `<ul style="margin:0;padding-left:18px">${fill.map(f => `<li><b>${f.k}</b> (${f.e}): 환자 데이터에 없음 → ${f.m ? `매칭 모델 <a class="tlink" href="#/data/${f.m.d.id}">${f.m.d.id}</a>의 ${DB.codes[f.c]}로 채움` : 'K-BDS 매칭 모델에도 없어 비워 둠'}</li>`).join('')}</ul>` : '<div class="small">환자 데이터에 네 층이 모두 있어 채울 것이 없음.</div>'}
+      <p class="small" style="margin:8px 0 0">모델 값으로 채운 층은 환자에서 잰 값이 아니므로, 결과에 "모델 유래"로 따로 표시하고 해석해야 함.</p></div>` : ''}`;
+  $$('#mres2 table.rt').forEach(sortable);
+}
+
+// ================= 데이터에 맞는 AI 모델 논문 (분석 도구와 AI 모델 안의 탭) =================
+function viewPrec() {
+  return phero('<a href="#/">홈</a> / <a href="#/tools">분석 도구와 AI 모델</a> / 데이터에 맞는 논문', '데이터에 맞는 AI 모델 논문', 'K-BDS 데이터를 하나 고르면 AI 모델 논문 178편 가운데 같은 기법, 같은 과제의 논문을 점수 순으로 추천함.')
+  + `<div class="wrap"><div class="box" style="margin-top:16px"><h3>데이터 고르기</h3><input id="prq" placeholder="과제 번호나 제목 (예: KAP230667, pancreatic, 대장)" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:14px var(--sans)"><div id="prl" style="margin-top:8px"></div></div><div id="prr"></div></div>`;
+}
+function initPrec(id) {
+  const show = d => { const rs = papersFor(d), top = rs.slice(0, 15);
+    $('#prr').innerHTML = `<div class="box"><h3>${esc(d.id)} <span class="en">${esc(d.title)}</span></h3><div class="chips">${d.codes.map(chip).join('')}</div>
+      ${dTechs(d).length ? `<p class="small">같은 실험 기법의 논문 ${rs.length}편 중 상위 ${top.length}편. 행을 누르면 논문 상세. <a class="tlink" href="#/method">점수 계산 방법</a></p><div class="rwrap"><table class="rt"><thead><tr>${TH('모델')}${TH('점수')}${TH('추천 이유와 입력')}${TH('연도')}</tr></thead><tbody>${top.map(r => `<tr data-paper="${r.p.n}"><td><b>${esc(r.p.m)}</b><div class="small">${esc(r.p.d)}</div></td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}${ptags(r)}</td><td>${r.p.y}</td></tr>`).join('')}</tbody></table></div>` : '<div class="small" style="margin-top:8px">실험 기법 번호(5.1~5.5)가 없어 추천할 수 없음. 다른 데이터를 골라 보세요.</div>'}</div>`;
+    $$('#prr table.rt').forEach(sortable); };
+  const list = () => { const q = $('#prq').value.trim().toLowerCase();
+    const ds = DB.data.filter(d => dTechs(d).length && (!q || (d.id + ' ' + d.title + ' ' + qText(d.id)).toLowerCase().includes(q))).sort(byOrig).slice(0, 12);
+    $('#prl').innerHTML = ds.map(d => `<button class="pl prp" data-id="${d.id}" style="background:#eef4ff;color:#1a4fa0;border-color:#cfe0fb;margin:2px">${d.id} ${esc(d.title.slice(0, 40))}</button>`).join('') || '<span class="small">맞는 데이터가 없음</span>';
+    $$('.prp').forEach(b => b.onclick = () => show(DS(b.dataset.id))); };
+  $('#prq').addEventListener('input', list); list(); show(DS(id) || DS('KAP230667'));
+}
+
 // ================= router =================
 const RUNMAP = {'run-de':'treatment-response-prediction','run-sc':'cell-type-classification','run-pk':'accessibility-peak-classification','run-ch':'chromatin-state-classification'};
 function route() {
@@ -2046,6 +2233,9 @@ function route() {
   const r = p[0] || '';
   const V = $('#view'); document.body.classList.toggle('sub', r !== '');
   if (r === '') { V.innerHTML = viewHome(); initHome(); }
+  else if (r === 'explore') { V.innerHTML = viewExplore(); initExplore(); }
+  else if (r === 'match') { V.innerHTML = viewMatch(); initMatch(); }
+  else if (r === 'prec') { V.innerHTML = viewPrec(); initPrec(p[1]); }
   else if (r === 'techs') V.innerHTML = viewTechs();
   else if (r === 'tech') V.innerHTML = viewTech(p[1]);
   else if (r === 'tasks') { V.innerHTML = viewTasks(); initTasks(); }
@@ -2064,9 +2254,9 @@ function route() {
   else if (r === 'papers') { V.innerHTML = viewPapers(); initPapers(p[1]); }
   else if (r === 'about') V.innerHTML = viewAbout();
   else V.innerHTML = notFound();
+  if (r) V.insertAdjacentHTML('afterbegin', subnav(r));
   $$('#view table.rt').forEach(sortable);
-  const nav = {tech:'techs', task:'tasks', stats:'tools', run:'tools'}[r] || r;
-  if (r === 'run' || r === 'run-dv' || r === 'real-de' || r === 'real-sc' || RUNMAP[r]) { $$('#mainnav a').forEach(a => a.classList.toggle('on', a.dataset.r === 'tools')); return; }
+  const nav = GROUP_OF[r] || (RUNMAP[r] ? 'techs' : r);
   $$('#mainnav a').forEach(a => a.classList.toggle('on', a.dataset.r === nav));
   if (!(r === 'data' && p[1])) window.scrollTo(0, 0);
 }

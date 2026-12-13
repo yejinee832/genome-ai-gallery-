@@ -99,6 +99,13 @@ aside select { width:100%; padding:7px 9px; border:1px solid var(--line); border
 .chip { font-size:12px; background:var(--soft); border:1px solid var(--line); border-radius:7px; padding:2px 8px; white-space:nowrap; }
 .chip i { font:500 11px var(--mono); font-style:normal; color:var(--violet); margin-right:4px; }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; margin-top:12px; }
+.card > .grid { grid-template-columns:1fr; }
+.ctabs { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.ctab { border:1px solid #cfdcf0; background:#fff; color:#0e66fc; font:600 13px var(--sans); padding:7px 14px; border-radius:999px; cursor:pointer; }
+.ctab b { margin-left:4px; font-weight:700; }
+.ctab:hover { background:#eef4ff; }
+.ctab.on { background:#0e66fc; border-color:#0e66fc; color:#fff; }
+.cpan { margin-top:12px; }
 .sec h5 { margin:0 0 6px; font:700 12px var(--sans); letter-spacing:.02em; color:var(--muted); text-transform:uppercase; }
 .br { display:grid; grid-template-columns:70px 1fr 36px; gap:8px; align-items:center; font-size:12px; margin:3px 0; }
 .br .tr { height:7px; border-radius:6px; background:#eef0f8; overflow:hidden; }
@@ -584,7 +591,7 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .ptab td:first-child { white-space:nowrap; } .ptab .pm { border:0; background:none; padding:0; font:700 13px var(--sans); color:#1a4fae; cursor:pointer; text-align:left; } .ptab .pm:hover { text-decoration:underline; }
 .pdl { margin:0; } .pdl dt { font:700 12.5px var(--sans); color:#64748b; margin-top:14px; } .pdl dd { margin:3px 0 0; white-space:pre-line; overflow-wrap:anywhere; }
 .pdl dd.lim { background:#fffbeb; border-left:3px solid #f59e0b; padding:8px 12px; border-radius:6px; }
-.prc { margin-bottom:6px; } .prc .pm, #dbody .pm { border:0; background:none; padding:0; font:600 14px var(--sans); color:var(--indigo); cursor:pointer; text-align:left; } .pmore { color:var(--indigo); font:13px var(--sans); } .rwhy.pin { background:#fff; border:1px dashed #cbd5e1; white-space:normal; } .pmore { background:none; border:0; padding:0; cursor:pointer; }
+.prc { margin-bottom:6px; } .prc .pm, #dbody .pm, .cpan .pm { border:0; background:none; padding:0; font:600 14px var(--sans); color:var(--indigo); cursor:pointer; text-align:left; } .pmore { color:var(--indigo); font:13px var(--sans); } .rwhy.pin { background:#fff; border:1px dashed #cbd5e1; white-space:normal; } .pmore { background:none; border:0; padding:0; cursor:pointer; }
 .pcode { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; margin:6px 0; } #dbody details.orig > p { margin:6px 0; overflow-wrap:anywhere; }
 .pfh { margin:22px 0 6px; padding-top:12px; border-top:1px solid var(--line); font:700 16px var(--sans); color:var(--deep); } #dbody .pfh ~ p { margin:6px 0; overflow-wrap:anywhere; } .pli { padding-left:14px; text-indent:-10px; } .pli::before { content:"- "; } .ptb { border-collapse:collapse; font-size:13px; margin:8px 0; } .ptb th, .ptb td { border:1px solid var(--line); padding:5px 9px; text-align:left; } .ptb th { background:var(--soft); } .pfig { margin:8px 0 12px; } .pfig img { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; } .pfig figcaption { font-size:13px; margin-top:5px; }
 .ptool select { padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:13px var(--sans); background:#fff; max-width:100%; }
@@ -971,23 +978,44 @@ function renderData() {
   const mb = $('#dmore'); if (mb) mb.onclick = () => { DN += 30; renderData(); };
 }
 function card(d) {
-  const top = relAll(d).filter(r => r.score >= 50).slice(0, 4);
-  const sims = top.length ? top.map(r => `<li class="sim"><a data-id="${r.e.id}">${r.e.id}</a> 연관성 ${r.score}<br>${rwhy(r)}</li>`).join('') : '<li class="small">연관성 50점 이상인 데이터셋 없음</li>';
-  const tasks = Object.entries(d.tasks).map(([t,l]) => `<li><a class="tlink" href="#/task/${t}">${esc(TASKS[t].ko)}</a><span class="tag ${l}">${FIT[l]}</span></li>`).join('');
-  const tech = d.codes.map(techOfCode).filter(Boolean);
+  const np = dTechs(d).length ? papersFor(d).length : 0, nt = Object.keys(d.tasks).length;
   return `<div class="card" id="c-${d.id}">
   <div class="top">
   <div class="ttl"><a class="id" href="${d.url}" target="_blank" rel="noopener">${d.id}</a><span class="acc ${d.access==='공개'?'o':'r'}">${d.access==='공개'?'공개':'제한'}</span>${d.auto ? '<span class="acc" style="background:#fef3c7;color:#92400e">자동 부여</span>' : ''}${REALMAP[d.id] ? `<a class="acc" style="background:#dcfce7;color:#166534" href="#/${REALMAP[d.id]}">실제 분석 결과 있음</a>` : ''}<h4>${esc(d.title)}</h4>${d.access==='공개' ? '' : `<div class="small">${esc(d.access)}</div>`}</div></div>
   <div class="chips">${d.codes.map(chip).join('')}</div>
   <div class="grid">
     ${d.auto ? `<div class="sec"><h5>자동 부여 근거</h5><ul>${d.codes.map(c => `<li>${c} ${DB.codes[c]} ← "${esc(d.why[c])}"</li>`).join('')}${d.miss.length ? `<li class="small">제목과 설명에서 못 찾은 축: ${d.miss.map(a => DB.axes[a]).join(', ')}</li>` : ''}</ul><div class="small">K-BDS Open API로 받은 제목(영문, 국문)과 설명, 공개 목록의 데이터 유형${d.dtype ? `(${esc(d.dtype.replace(/:/g,' ').replace(/[|]/g,', '))})` : ''}에서 단어 규칙으로 붙인 값이라 틀릴 수 있음. 근거 앞의 "설명:"은 과제 설명에서 찾은 것. 등록 ${esc(d.date)}</div></div>` : `<div class="sec"><h5>원본 조사의 메타데이터 메모</h5><ul>${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><div class="small">${esc(d.link_note)} (원본 사이트 조사 기준)</div></div>`}
-    <div class="sec"><h5>추천 연관 데이터</h5><ul>${sims}</ul></div>
-    <div class="sec"><h5>추천 AI 모델 논문</h5>${precBox(d)}</div>
-    <div class="sec"><h5>쓸 수 있는 AI 과제 (${Object.keys(d.tasks).length})${d.auto ? ' <span class="small">기법 번호로 추정</span>' : ''}</h5><ul>${tasks}</ul>${tech.length ? `<div class="small" style="margin-top:4px">기법 안내: ${tech.map(k => `<a class="tlink" href="#/tech/${k}">${esc(TECH[k].name)}</a>`).join(', ')}</div>` : ''}</div>
   </div>
-  <button class="rbtn" data-rel="${d.id}">▾ 연관 데이터 표 펼치기 (${relCount(d)})</button>
-  <div class="rel" id="r-${d.id}" data-id="${d.id}" hidden></div></div>`;
+  <div class="ctabs" role="tablist">${[['rel', '추천 연관 데이터', relCount(d)], ['pap', '추천 AI 모델 논문', np], ['task', '쓸 수 있는 AI 과제', nt]].map(([k, l, n]) => `<button class="ctab" type="button" role="tab" aria-selected="false" data-ct="${k}" data-id="${d.id}">${l} <b>${n}</b></button>`).join('')}<span class="small">누르면 아래에 표가 열림. 한 번 더 누르면 닫힘</span></div>
+  <div class="rel cpan" id="r-${d.id}" data-id="${d.id}" hidden></div>
+  <div class="cpan" id="pp-${d.id}" hidden></div>
+  <div class="cpan" id="pt-${d.id}" hidden></div></div>`;
 }
+// 카드 아래 탭: 추천 AI 모델 논문 표
+function precTable(d) {
+  if (!dTechs(d).length) return '<div class="small">실험 기법 번호(5.1~5.5)가 없어 추천할 수 없음</div>';
+  const rs = papersFor(d), top = rs.slice(0, 10);
+  return `<p class="small" style="margin:0 0 6px">같은 실험 기법의 논문 ${rs.length}편 중 점수가 높은 ${top.length}편. 행을 누르면 Notion 논문 DB에 정리한 논문 상세가 열림. <a class="tlink" href="#/method">점수 계산 방법</a></p><div class="rwrap"><table class="rt"><thead><tr>${TH('모델')}${TH('점수')}${TH('추천 이유와 입력')}${TH('연도')}</tr></thead><tbody>${top.map(r => `<tr data-paper="${r.p.n}"><td><button class="pm" type="button">${esc(r.p.m)}</button><div class="small">${esc(r.p.d)}</div></td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}${ptags(r)}</td><td>${r.p.y}</td></tr>`).join('')}</tbody></table></div>${rs.length > 10 ? `<div style="margin-top:6px"><a class="tlink" href="#/prec/${d.id}">${rs.length}편 전체는 "데이터에 맞는 논문"에서 보기</a></div>` : ''}`;
+}
+// 카드 아래 탭: 쓸 수 있는 AI 과제 표
+function cardTasks(d) {
+  const ts = Object.entries(d.tasks); if (!ts.length) return '<div class="small">이어지는 AI 과제가 없음</div>';
+  const tech = d.codes.map(techOfCode).filter(Boolean);
+  return `<div class="rwrap"><table class="rt"><thead><tr>${TH('AI 과제')}${TH('이 데이터와 맞는 정도')}${TH('관련 AI 모델 논문')}</tr></thead><tbody>${ts.map(([t, l]) => `<tr data-task="${t}"><td><a class="tlink" href="#/task/${t}">${esc(TASKS[t].ko)}</a></td><td><span class="tag ${l}">${FIT[l]}</span></td><td data-v="${PAPERS.filter(p => p.tk.includes(t)).length}">${PAPERS.filter(p => p.tk.includes(t)).length}편</td></tr>`).join('')}</tbody></table></div>${d.auto ? '<p class="small">기법 번호로 추정한 과제라 틀릴 수 있음.</p>' : ''}${tech.length ? `<div class="small" style="margin-top:4px">기법 안내: ${tech.map(k => `<a class="tlink" href="#/tech/${k}">${esc(TECH[k].name)}</a>`).join(', ')}</div>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ctab'); if (!b) return;
+  const id = b.dataset.id, k = b.dataset.ct, d = DS(id), was = b.classList.contains('on');
+  const pans = {rel: document.getElementById('r-' + id), pap: document.getElementById('pp-' + id), task: document.getElementById('pt-' + id)};
+  b.parentElement.querySelectorAll('.ctab').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+  Object.values(pans).forEach(p => p.hidden = true);
+  if (was) return;
+  b.classList.add('on'); b.setAttribute('aria-selected', 'true');
+  const p = pans[k];
+  if (k === 'rel') relDraw(p);
+  else { p.innerHTML = k === 'pap' ? precTable(d) : cardTasks(d); p.querySelectorAll('table.rt').forEach(sortable); }
+  p.hidden = false;
+});
 function jump(id) {
   if (!$('#list')) { location.hash = '#/data/' + id; return; }
   let el = document.getElementById('c-' + id); if (!el) { $('#reset').click(); $('#dq').value = id; renderData(); el = document.getElementById('c-' + id); }

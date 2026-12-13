@@ -923,8 +923,8 @@ function miniCard(c, slug) {
     <h4>${esc(d.title)}</h4><div class="chips">${d.codes.map(chip).join('')}</div>
     <div class="small" style="margin-top:6px">${d.issues ? `원본 조사의 메타데이터 메모: ${d.issues.map(esc).join(' / ')}` : 'K-BDS 목록에서 범주 번호를 자동으로 붙인 데이터'}</div>
     ${others.length ? `<div class="small" style="margin-top:4px">이 데이터를 쓰는 다른 과제 ${others.length}개: ${others.slice(0,6).map(taskLink).join('')}${others.length>6?' 외':''}</div>` : ''}
-    <div class="acts"><a href="#/data/${d.id}">데이터 카드 보기</a><button class="rbtn" data-rel="${d.id}">▾ 연관 데이터 표 펼치기 (${relCount(d)})</button></div>
-    <div class="rel" id="r-${d.id}" data-id="${d.id}" hidden></div></div></div>`;
+    <div class="acts"><a href="#/data/${d.id}">데이터 카드 보기</a></div>
+    ${ctabs(d)}</div></div>`;
 }
 function viewTask(s) {
   const t = TASKS[s]; if (!t) return notFound();
@@ -977,8 +977,14 @@ function renderData() {
   $('#list').innerHTML = rows.length ? rows.slice(0, DN).map(card).join('') + (rows.length > DN ? `<div style="text-align:center;margin:10px 0"><button class="reset" id="dmore" style="width:auto;padding:6px 16px">더 보기 (${rows.length - DN}개 남음)</button></div>` : '') : '<div class="empty">조건에 맞는 데이터셋이 없음. 범주 조건을 줄여 보세요.</div>';
   const mb = $('#dmore'); if (mb) mb.onclick = () => { DN += 30; renderData(); };
 }
-function card(d) {
+function ctabs(d) {
   const np = dTechs(d).length ? papersFor(d).length : 0, nt = Object.keys(d.tasks).length;
+  return `<div class="ctabs" role="tablist">${[['rel', '추천 연관 데이터', relCount(d)], ['pap', '추천 AI 모델 논문', np], ['task', '쓸 수 있는 AI 과제', nt]].map(([k, l, n]) => `<button class="ctab" type="button" role="tab" aria-selected="false" data-ct="${k}" data-id="${d.id}">${l} <b>${n}</b></button>`).join('')}<span class="small">누르면 아래에 표가 열림. 한 번 더 누르면 닫힘</span></div>
+  <div class="rel cpan" id="r-${d.id}" data-id="${d.id}" hidden></div>
+  <div class="cpan" id="pp-${d.id}" hidden></div>
+  <div class="cpan" id="pt-${d.id}" hidden></div>`;
+}
+function card(d) {
   return `<div class="card" id="c-${d.id}">
   <div class="top">
   <div class="ttl"><a class="id" href="${d.url}" target="_blank" rel="noopener">${d.id}</a><span class="acc ${d.access==='공개'?'o':'r'}">${d.access==='공개'?'공개':'제한'}</span>${d.auto ? '<span class="acc" style="background:#fef3c7;color:#92400e">자동 부여</span>' : ''}${REALMAP[d.id] ? `<a class="acc" style="background:#dcfce7;color:#166534" href="#/${REALMAP[d.id]}">실제 분석 결과 있음</a>` : ''}<h4>${esc(d.title)}</h4>${d.access==='공개' ? '' : `<div class="small">${esc(d.access)}</div>`}</div></div>
@@ -986,10 +992,7 @@ function card(d) {
   <div class="grid">
     ${d.auto ? `<div class="sec"><h5>자동 부여 근거</h5><ul>${d.codes.map(c => `<li>${c} ${DB.codes[c]} ← "${esc(d.why[c])}"</li>`).join('')}${d.miss.length ? `<li class="small">제목과 설명에서 못 찾은 축: ${d.miss.map(a => DB.axes[a]).join(', ')}</li>` : ''}</ul><div class="small">K-BDS Open API로 받은 제목(영문, 국문)과 설명, 공개 목록의 데이터 유형${d.dtype ? `(${esc(d.dtype.replace(/:/g,' ').replace(/[|]/g,', '))})` : ''}에서 단어 규칙으로 붙인 값이라 틀릴 수 있음. 근거 앞의 "설명:"은 과제 설명에서 찾은 것. 등록 ${esc(d.date)}</div></div>` : `<div class="sec"><h5>원본 조사의 메타데이터 메모</h5><ul>${d.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><div class="small">${esc(d.link_note)} (원본 사이트 조사 기준)</div></div>`}
   </div>
-  <div class="ctabs" role="tablist">${[['rel', '추천 연관 데이터', relCount(d)], ['pap', '추천 AI 모델 논문', np], ['task', '쓸 수 있는 AI 과제', nt]].map(([k, l, n]) => `<button class="ctab" type="button" role="tab" aria-selected="false" data-ct="${k}" data-id="${d.id}">${l} <b>${n}</b></button>`).join('')}<span class="small">누르면 아래에 표가 열림. 한 번 더 누르면 닫힘</span></div>
-  <div class="rel cpan" id="r-${d.id}" data-id="${d.id}" hidden></div>
-  <div class="cpan" id="pp-${d.id}" hidden></div>
-  <div class="cpan" id="pt-${d.id}" hidden></div></div>`;
+  ${ctabs(d)}</div>`;
 }
 // 카드 아래 탭: 추천 AI 모델 논문 표
 function precTable(d) {
@@ -1041,7 +1044,7 @@ function viewMethod() {
     <tr><td><b>대상</b></td><td>10</td><td>마우스 데이터이고 논문에 마우스가 나오면 5점, 암 데이터이고 논문에 암이 나오면 5점</td></tr>
     <tr><td><b>최신성</b></td><td>10</td><td>동료평가를 거친 논문이면 5점, 2024년 이후 논문이면 5점</td></tr></tbody></table></div>
     <p class="small" style="margin:8px 0 0">점수가 같으면 최근 논문을 먼저 둠. 입력 파일은 꼬리표로만 보여 주고 점수에는 넣지 않음. K-BDS 목록의 파일 종류가 "시퀀싱 원시 데이터" 정도로만 나뉘어 있기 때문임. 마우스와 암은 논문의 제목, 하는 일, 적용 한계에 그 단어가 있는지만 본 것이라 틀릴 수 있음.</p></div>
-  <div class="box"><h3>화면에서 쓰는 곳</h3><p style="margin:0">데이터 카드의 "추천 연관 데이터"는 50점 이상에서 높은 순으로 4개, 연관 데이터 표는 기본 40점 이상을 점수 높은 순으로 보여 주고 이유 꼬리표를 붙임. 같은 논문이나 같은 기관 점수도 넣을 만하지만, K-BDS 공개 목록에 그 정보가 거의 없어 지금은 뺌.</p></div>
+  <div class="box"><h3>화면에서 쓰는 곳</h3><p style="margin:0">데이터 카드 아래의 "추천 연관 데이터" 버튼을 누르면 기본 40점 이상을 점수 높은 순으로 보여 주고 이유 꼬리표를 붙임. 같은 논문이나 같은 기관 점수도 넣을 만하지만, K-BDS 공개 목록에 그 정보가 거의 없어 지금은 뺌.</p></div>
   <div class="box"><h3>범주 번호 <span class="en">설명용 초안</span></h3><div class="rwrap"><table class="rt st"><thead><tr><th>축</th><th>쓰인 번호</th></tr></thead><tbody>${Object.entries(DB.axes).map(([a,n]) => `<tr><td><b>${a}. ${n}</b></td><td>${Object.keys(DB.codes).filter(c => c.split('.')[0]===a).map(chip).join(' ')}</td></tr>`).join('')}</tbody></table></div><div class="small" style="margin-top:6px">4.1 간, 5.6 DNA 메틸화 같은 번호는 K-BDS 공개 목록에 자동으로 번호를 붙이면서 더함. 아주대병원 데이터가 들어오면 항목을 더 늘릴 예정임.</div></div></div>`;
 }
 function viewAbout() {

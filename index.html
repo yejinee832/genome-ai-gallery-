@@ -610,6 +610,11 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .m4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } .m4c { border:1px solid var(--line); border-top:4px solid; border-radius:10px; padding:8px 10px; background:#fff; }
 @media (max-width:800px) { .m4 { grid-template-columns:1fr 1fr; } }
 /* 모듈 2 단계 화면 */
+.mres td { text-align:center; } .mres td:first-child { text-align:left; }
+.mres td.cpat { background:#dbeafe !important; } .mres td.cfill { background:#fff1d6 !important; } .mres td.cnone { background:#f1f5f9 !important; color:#94a3b8; }
+.mres th.hpat { background:#dbeafe !important; color:#0b3d91; } .mres th.hfill { background:#fff1d6 !important; color:#92400e; }
+.mres td b { font:700 15px var(--mono); }
+.mformula { background:#f5f9ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:10px 14px; font-weight:700; color:#0b3d91; }
 .mstep { display:flex; align-items:center; gap:6px; margin:16px 0 4px; flex-wrap:wrap; }
 .msi { display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 14px 6px 6px; font:600 13.5px var(--sans); color:#475569; cursor:pointer; }
 .msi b { width:26px; height:26px; border-radius:50%; background:#e2e8f0; display:grid; place-items:center; font-size:13px; }
@@ -2642,7 +2647,7 @@ const MGENES = {
   '췌장암 (PDAC)': [['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R273H'],['CDKN2A','ENSG00000147889','결실'],['SMAD4','ENSG00000141646','결실']],
   '대장암': [['APC','ENSG00000134982','R1450*'],['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R175H'],['PIK3CA','ENSG00000121879','E545K']],
   'default': [['TP53','ENSG00000141510','R273H'],['KRAS','ENSG00000133703','G12D'],['MYC','ENSG00000136997','증폭'],['CDKN2A','ENSG00000147889','결실']]};
-const MSTEPS = ['내 환자 데이터 입력', '비슷한 아형의 모델 찾기', 'Reference 정하기', '모델 사이 차이 뽑기', '없는 층 채우기'];
+const MSTEPS = ['내 환자 데이터 입력', '비슷한 아형의 모델 찾기', 'Reference 정하기', '모델 사이 차이 뽑기', '채운 결과 보기'];
 let MSTATE = {step:0, dis:1, sub:'MSI', mut:'APC R1450*', have:['5.1'], sel:null};
 
 function viewMatch() {
@@ -2667,7 +2672,7 @@ function mGo(n) {
   $('#mnext').textContent = s === 0 ? '모델 찾기 →' : '다음 →';
   $('#mpos').textContent = `${s + 1} / ${MSTEPS.length} 단계`;
   $('#mbody').innerHTML = [mS1, mS2, mS3, mS4, mS5][s]();
-  [mI1, mI2, null, null, null][s]?.();
+  [mI1, mI2, null, null, mI5][s]?.();
   $$('#mbody table.rt').forEach(sortable);
   const top = $('#mstep').getBoundingClientRect().top; if (top < 0) window.scrollBy(0, top - 80);
 }
@@ -2779,20 +2784,67 @@ function mS4() {
 }
 
 // ---- 5단계: 채우기
+// 보기용 예시 값 (유전자, 시료마다 고정). 4단계와 같은 식을 씀
+const mH = (g, i, j) => [...g].reduce((a, ch) => a + ch.charCodeAt(0), 0) + i * 7 + j * 13;
+const mVafM = (g, i, j, k) => Math.min(.95, (.26 + (mH(g, i, j) % 20) / 100) * (k === 'cl' ? 1.8 : k === 'org' ? 1.6 : k === 'pdx' ? 1.4 : 1.2));
+const mVafP = (g, i) => .20 + (mH(g, i, 0) % 20) / 100;
+const MPUR = {pat:.5, cl:1, org:.88, pdx:.8, mouse:.7};
+// 층마다: 단위, 원래 값 만드는 식, 환자 조직 비율로 보정하는지
+const MVAL = {
+  '5.1': {u:'VAF', f:(v) => .20 + (v % 20) / 100, d:2, adj:false},
+  '5.2': {u:'TPM', f:(v) => 8 + (v % 90), d:1, adj:true},
+  '5.3': {u:'종양 세포 평균 log1p', f:(v) => .4 + (v % 30) / 10, d:2, adj:false},
+  '5.4': {u:'프로모터 신호 CPM', f:(v) => 5 + (v % 40), d:1, adj:true},
+  '5.5': {u:'H3K27ac 신호 CPM', f:(v) => 3 + (v % 25), d:1, adj:true},
+  '5.6': {u:'프로모터 메틸화 β', f:(v) => .08 + (v % 70) / 100, d:2, adj:false}};
+const mTk = r => MTI[r.ks.includes('pdx') ? 'pdx' : r.ks.includes('mouse') ? 'mouse' : r.ks[0]];
+function mFillData() {
+  const S = mSel(), D = QDIS[MSTATE.dis], G2 = MGENES[D.l] || MGENES.default;
+  // 모델마다 보정 계수: 겹치는 층(유전체 변이)에서 환자 VAF / 모델 VAF = 환자 조직의 종양 세포 비율 / 모델의 종양 세포 비율
+  const K = S.map((r, j) => { const t = mTk(r);
+    if (MSTATE.have.includes('5.1') && r.lay.includes('5.1')) { const a = G2.reduce((s, [g], i) => s + mVafP(g, i), 0), b = G2.reduce((s, [g], i) => s + mVafM(g, i, j + 1, r.ks[0]), 0); return {r, t, k:a / b, src:'겹치는 유전체 변이 층의 VAF 비율 (환자 / 모델)'}; }
+    return {r, t, k:MPUR.pat / MPUR[t.k], src:`겹치는 변이 층이 없어 기본값 사용 (환자 조직 ${MPUR.pat} / ${t.l} ${MPUR[t.k]})`}; });
+  const plan = MLAYERS.map(x => { const h = MSTATE.have.includes(x.c), j = h ? -1 : S.findIndex(r => r.lay.includes(x.c)); return {x, h, j, m: j >= 0 ? K[j] : null}; });
+  const rows = G2.map(([g, id], i) => ({g, id, cells: plan.map(p => { const V = MVAL[p.x.c];
+    if (p.h) return {kind:'pat', v: p.x.c === '5.1' ? mVafP(g, i) : V.f(mH(g, i, 0) + 3)};
+    if (!p.m) return {kind:'none'};
+    const raw = p.x.c === '5.1' ? mVafM(g, i, p.j + 1, p.m.r.ks[0]) : V.f(mH(g, i, p.j + 1) + 3);
+    return {kind:'fill', raw, v: V.adj ? raw * p.m.k : raw, m:p.m}; })}));
+  return {S, K, plan, rows};
+}
 function mS5() {
-  const S = mSel(), miss = mMiss();
-  const plan = MLAYERS.map(x => { const h = MSTATE.have.includes(x.c), m = h ? null : S.find(r => r.lay.includes(x.c)); return {x, h, m, t: m ? MTI[m.ks.includes('pdx') ? 'pdx' : m.ks.includes('mouse') ? 'mouse' : m.ks[0]] : null}; });
+  const {S, K, plan, rows} = mFillData(), miss = mMiss();
   const nFill = plan.filter(p => p.m).length, nEmpty = plan.filter(p => !p.h && !p.m).length;
-  return `<div class="box"><h3>5단계. 환자 데이터에 없는 층 채우기</h3>
-    <p style="margin:0 0 10px">환자 데이터 층 ${MLAYERS.length}개 가운데 <b>있음 ${MSTATE.have.length}개</b>, <b style="color:#b45309">모델로 채움 ${nFill}개</b>, <b style="color:#94a3b8">못 채움 ${nEmpty}개</b>.</p>
-    <div class="mleg"><span><i style="background:#1a6fe0"></i>환자에서 잰 값</span><span><i style="background:#f59e0b"></i>모델로 채운 부분 (종양 세포)</span><span><i class="hatch"></i>못 채우는 부분 (기질과 면역 세포)</span><span><i style="background:#e5e7eb"></i>채울 모델 없음</span></div>
-    <div class="mfill">${plan.map(p => `<div class="mfr"><div class="ml"><b>${p.x.l}</b><span>${p.x.a}</span></div>
-      <div class="mfb">${p.h ? '<div class="seg" style="flex:1;background:#1a6fe0">환자 데이터 (그대로 씀)</div>'
-        : p.m ? `<div class="seg" style="flex:${p.t.k === 'mouse' ? 4 : 6};background:#f59e0b">${p.t.k === 'mouse' ? '1:1 대응 유전자' : '종양 세포 부분'} ← ${p.t.l} ${p.m.d.id}</div><div class="seg hatch" style="flex:${p.t.k === 'mouse' ? 6 : 4}">${p.t.k === 'mouse' ? '대응 없는 유전자, 기질' : '기질과 면역 세포'}</div>`
-        : '<div class="seg" style="flex:1;background:#e5e7eb;color:#64748b">고른 모델에 이 층이 없어 비워 둠</div>'}</div></div>`).join('')}</div>
-    <p class="small" style="margin:10px 0 0">막대 길이는 채울 수 있는 부분을 대략 보여 주는 그림이고, 실제 비율은 환자 조직의 종양 세포 비율로 정해짐.</p></div>
-    <div class="box"><h3>채우는 방법</h3>${miss.length ? `<div class="rwrap"><table class="rt st"><thead><tr><th>채울 층</th><th>가져올 모델</th><th>유전체 Reference</th><th>채울 수 있는 부분</th></tr></thead><tbody>${plan.filter(p => !p.h).map(p => `<tr><td><b>${p.x.l}</b> <span class="small">${p.x.a}</span></td><td>${p.m ? `<a class="tlink mono" href="#/data/${p.m.d.id}">${p.m.d.id}</a> ${p.t.l}` : '<span class="small">없음. 2단계에서 이 층을 가진 모델을 더 고르면 채울 수 있음</span>'}</td><td>${p.m ? p.t.ref : '–'}</td><td>${p.m ? p.t.part : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="small">환자 데이터에 모든 층이 있어 채울 것이 없음.</div>'}
-    <p class="small" style="margin:8px 0 0">모델로 채운 층은 환자에서 잰 값이 아니므로, 결과 파일에 "모델 유래, 모델 ID"를 따로 적고 해석할 때 구분해야 함.</p></div>`;
+  const fmt = (c, v) => v.toFixed(MVAL[c].d);
+  const cell = (p, c) => c.kind === 'pat' ? `<td class="cpat"><b>${fmt(p.x.c, c.v)}</b><div class="small">환자</div></td>`
+    : c.kind === 'fill' ? `<td class="cfill"><b>${fmt(p.x.c, c.v)}</b><div class="small">${c.m.t.k === 'mouse' ? '쥐 유전자에서 옮김' : MVAL[p.x.c].adj ? `모델 ${fmt(p.x.c, c.raw)} × ${c.m.k.toFixed(2)}` : '종양 세포 값 그대로'}</div></td>`
+    : '<td class="cnone">빈칸</td>';
+  return `<div class="box"><h3>5단계. 채운 결과: 완성된 환자 데이터 <span class="dtag">예시 값</span></h3>
+    <p style="margin:0 0 10px">환자 데이터 층 ${MLAYERS.length}개 가운데 <b style="color:#1a6fe0">환자에서 잰 층 ${MSTATE.have.length}개</b>, <b style="color:#b45309">모델로 채운 층 ${nFill}개</b>, <b style="color:#64748b">빈칸으로 남은 층 ${nEmpty}개</b>.</p>
+    <div class="mleg"><span><i style="background:#dbeafe;border:1px solid #1a6fe0"></i>환자에서 잰 값</span><span><i style="background:#fff1d6;border:1px solid #f59e0b"></i>모델로 채운 값 (모델 유래)</span><span><i style="background:#f1f5f9;border:1px solid #cbd5e1"></i>채울 모델이 없어 빈칸</span></div>
+    <div class="rwrap"><table class="rt st mres"><thead><tr><th>유전자</th>${plan.map(p => `<th class="${p.h ? 'hpat' : p.m ? 'hfill' : ''}">${p.x.l}<div class="small" style="font-weight:400">${MVAL[p.x.c].u}</div><div class="small" style="font-weight:600">${p.h ? '환자 데이터' : p.m ? `← ${p.m.t.l} ${p.m.r.d.id}` : '채울 모델 없음'}</div></th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr><td><b>${r.g}</b><div class="mono small">${r.id}</div></td>${plan.map((p, i) => cell(p, r.cells[i])).join('')}</tr>`).join('')}</tbody></table></div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="mbtn" id="mcsv">채운 결과 CSV 받기</button><span class="small">CSV에는 값마다 "환자" 또는 "모델 유래, 모델 ID, 보정 계수"가 함께 적힘.</span></div>
+    <p class="small" style="margin:10px 0 0">유전자 ID는 Ensembl 실제 값이고, 숫자는 보기용 예시 값임. K-BDS 파일 접근 API가 생기거나 GEO 처리 파일을 쓰면 같은 방법으로 실제 값을 넣을 수 있음.</p></div>
+    <div class="box"><h3>채운 값 계산 방법 <span class="en">Reference 기준 차이로 보정</span></h3>
+      <p style="margin:0 0 8px">모델은 종양 세포 비율이 환자 조직보다 높아, 모델 값을 그대로 넣으면 환자 조직보다 신호가 세게 나옴. 그래서 4단계에서 구한 차이로 보정 계수를 만들어 곱함.</p>
+      <div class="mformula">채운 값 = 모델 값 × 보정 계수, &nbsp; 보정 계수 = 환자 VAF 평균 / 모델 VAF 평균 (겹치는 유전체 변이 층)</div>
+      <div class="rwrap" style="margin-top:8px"><table class="rt st"><thead><tr><th>모델</th><th>유전체 Reference</th><th>보정 계수</th><th>어떻게 구했나</th></tr></thead><tbody>${K.map(x => `<tr><td><b style="color:${x.t.c}">${x.t.l}</b> <span class="mono">${x.r.d.id}</span></td><td>${x.t.ref}</td><td><b>${x.k.toFixed(2)}</b></td><td class="small">${x.src}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin:8px 0 0">보정하는 층: 발현, 열린 크로마틴, 히스톤 표지 (조직 전체 신호라 종양 비율에 따라 달라짐). 그대로 쓰는 층: 세포별 발현, DNA 메틸화 (종양 세포만 따로 잰 값). 마우스 모델 값은 사람과 1:1로 대응하는 유전자만 옮김.</p></div>
+    <div class="box"><h3>환자 데이터의 어느 부분을 채웠나</h3>
+      <div class="mleg"><span><i style="background:#1a6fe0"></i>환자에서 잰 값</span><span><i style="background:#f59e0b"></i>모델로 채운 부분 (종양 세포)</span><span><i class="hatch"></i>못 채우는 부분 (기질과 면역 세포)</span><span><i style="background:#e5e7eb"></i>채울 모델 없음</span></div>
+      <div class="mfill">${plan.map(p => `<div class="mfr"><div class="ml"><b>${p.x.l}</b><span>${p.x.a}</span></div>
+        <div class="mfb">${p.h ? '<div class="seg" style="flex:1;background:#1a6fe0">환자 데이터 (그대로 씀)</div>'
+          : p.m ? `<div class="seg" style="flex:${p.m.t.k === 'mouse' ? 4 : 6};background:#f59e0b">${p.m.t.k === 'mouse' ? '1:1 대응 유전자' : '종양 세포 부분'} ← ${p.m.t.l} ${p.m.r.d.id}</div><div class="seg hatch" style="flex:${p.m.t.k === 'mouse' ? 6 : 4}">${p.m.t.k === 'mouse' ? '대응 없는 유전자, 기질' : '기질과 면역 세포'}</div>`
+          : '<div class="seg" style="flex:1;background:#e5e7eb;color:#64748b">고른 모델에 이 층이 없어 비워 둠. 2단계에서 이 층을 가진 모델을 고르면 채울 수 있음</div>'}</div></div>`).join('')}</div>
+      <p class="small" style="margin:10px 0 0">막대 길이는 대략적인 그림이고, 실제 비율은 환자 조직의 종양 세포 비율로 정해짐. 모델로 채운 값은 환자에서 잰 값이 아니므로 해석할 때 따로 구분해야 함.</p></div>`;
+}
+function mI5() {
+  const b = $('#mcsv'); if (!b) return;
+  b.onclick = () => { const {plan, rows} = mFillData(), L = [['gene','ensembl_id','layer','assay','value','unit','source','model_id','model_type','correction_factor'].join(',')];
+    rows.forEach(r => plan.forEach((p, i) => { const c = r.cells[i], V = MVAL[p.x.c];
+      L.push([r.g, r.id, p.x.l, p.x.a, c.kind === 'none' ? '' : c.v.toFixed(V.d + 1), V.u, c.kind === 'pat' ? '환자' : c.kind === 'fill' ? '모델 유래' : '빈칸', c.kind === 'fill' ? c.m.r.d.id : '', c.kind === 'fill' ? c.m.t.l : '', c.kind === 'fill' && V.adj ? c.m.k.toFixed(3) : ''].map(x => /[,"]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x).join(',')); }));
+    anDownload('채운_환자_데이터_예시.csv', '\ufeff' + L.join('\n')); };
 }
 
 // ================= 데이터에 맞는 AI 모델 논문 (분석 도구와 AI 모델 안의 탭) =================

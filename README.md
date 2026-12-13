@@ -57,10 +57,40 @@ K-BDS(국가 바이오 데이터 스테이션) 공개 데이터를 찾고, 고�
 
 ## 파일 구성
 
-- `index.html`: 사이트 전체 (CSS, JS, 데이터가 한 파일에 들어 있고, 주소 뒤 `#/...`로 페이지를 바꿈)
-- `figures/`: 재사용이 허용된 논문 그림 (논문마다 저자와 라이선스는 사이트의 상세 화면에 표시)
-- `docs/screenshots/`: 이 README에 쓴 화면
-- `.nojekyll`: GitHub Pages가 파일을 그대로 내보내게 함
+기능별로 파일을 나눠 둠. `index.html`이 아래 파일을 순서대로 불러오며, 순서는 `build/parts.txt`에 적혀 있음 (앞 파일의 함수와 값을 뒤 파일이 쓰므로 순서를 바꾸면 안 됨).
+
+| 폴더 | 파일 | 내용 |
+|---|---|---|
+| (맨 위) | `index.html` | 화면 뼈대 (상단 메뉴, 본문 자리, 옆 창, 아래 문구)와 css, js 연결 |
+| `css/` | `site.css` | 사이트 전체 스타일 |
+| `js/data/` | `gallery-data.js` | 기법, AI 과제, 데이터셋 목록, K-BDS 공개 과제 목록 (약 4.3MB) |
+| | `papers-data.js` | AI 모델 논문 DB(Notion 정리) 목록, 본문, 그림 정보 |
+| `js/core/` | `helpers.js` | 여러 화면이 같이 쓰는 함수 (`$`, `esc`, `chip`, `rbar` 등) |
+| | `menu.js` | 상단 메뉴 5개와 안쪽 탭 묶음 |
+| | `router.js` | 주소 뒤 `#/...`를 보고 화면을 바꿈 (마지막에 불러옴) |
+| `js/pages/` | `home.js` | 첫 화면과 동그라미 연결도 |
+| | `techniques.js`, `tasks.js` | 실험 기법, AI 과제 페이지 |
+| | `datasets.js` | 데이터셋 둘러보기와 데이터 카드 (버튼 3개: 연관 데이터, 논문, AI 과제) |
+| | `kbds-search.js` | K-BDS 전체 목록 검색 |
+| | `method-about.js` | 연관성 계산 방법, 출처와 안내 |
+| `js/features/` | `related-data.js` | 연관성 점수 계산과 연관 데이터 표 |
+| | `papers.js` | AI 모델 논문 목록, 논문 상세, 데이터에 맞는 논문 점수 |
+| | `paper-recommend.js` | "데이터에 맞는 논문" 탭 화면 |
+| `js/modules/` | `module1-explore.js` | 모듈 1. AI 에이전트 기반 데이터 탐색 |
+| | `module2-match.js` | 모듈 2. Human-Model 비교 5단계 (예시 값 모드) |
+| | `module2-hcmi.js` | 모듈 2. HCMI 공개 데이터 실제 값 모드 |
+| `js/tools/` | `run-demo.js`, `deepvariant-demo.js`, `more-tool-demos.js` | 과제별 실행 데모 6개 |
+| | `tools-stats-space.js` | 분석 도구, 결합 통계, 내 데이터 공간 |
+| | `my-file-analysis.js` | 내 파일로 분석 (브라우저 안에서 계산) |
+| `js/results/` | `deg-result.js`, `single-cell-result.js` | GEO 공개 파일로 실제 계산한 결과 화면 |
+| `build/` | `bundle.py`, `parts.txt` | 위 파일을 다시 한 파일로 합침 |
+| `figures/` | | 재사용이 허용된 논문 그림 (논문마다 저자와 라이선스는 사이트의 상세 화면에 표시) |
+| `docs/screenshots/` | | 이 README에 쓴 화면 |
+| (맨 위) | `.nojekyll` | GitHub Pages가 파일을 그대로 내보내게 함 |
+
+### 한 파일로 합치기
+
+메일로 보내거나 인터넷 없이 열 한 파일이 필요하면 저장소 맨 위 폴더에서 `python build/bundle.py`를 실행함. `dist/K-BDS_유전체_AI_갤러리_통합.html`이 만들어지며, 이 파일은 저장소에 올리지 않음(`.gitignore`). 논문 그림은 `figures/` 폴더를 함께 둬야 보임.
 
 ## 작성
 

@@ -607,6 +607,9 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .qsum { background:#f8fafc; border-left:4px solid #1a6fe0; padding:10px 12px; border-radius:6px; font-size:14px; margin-bottom:10px; } .qsum b { color:#1a6fe0; margin-right:6px; }
 .qcard { display:flex; gap:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:8px; } .qcard h4 { margin:4px 0 2px; font-size:15px; }
 .qrk { flex:none; width:30px; height:30px; border-radius:50%; background:#1a6fe0; color:#fff; display:grid; place-items:center; font-weight:800; }
+.m4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } .m4c { border:1px solid var(--line); border-top:4px solid; border-radius:10px; padding:8px 10px; background:#fff; }
+@media (max-width:800px) { .m4 { grid-template-columns:1fr 1fr; } }
+.msim { display:grid; gap:6px; max-width:560px; } .msr { display:grid; grid-template-columns:170px 1fr 44px; gap:8px; align-items:center; font-size:13px; } .msb { background:#eef2f7; border-radius:6px; height:12px; overflow:hidden; } .msb div { height:100%; border-radius:6px; }
 .mflow { margin:0; padding-left:20px; font-size:13.5px; line-height:1.7; }
 .anmode { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
 .anmode button { border:1px solid #c9d6ea; background:#fff; color:#1f2937; font:600 14px var(--sans); padding:8px 16px; border-radius:999px; cursor:pointer; }
@@ -631,7 +634,7 @@ table.ankv { width:100%; border-collapse:collapse; font-size:13px; } table.ankv 
 <body>
 <div class="nav"><div class="util"><a href="https://kbds.re.kr/" target="_blank" rel="noopener">K-BDS 사이트 ↗</a><a href="#/about">출처와 안내</a><span>시제품 (K-BDS 공식 서비스 아님)</span></div><div class="in">
   <a class="logo" href="#/"><span class="lg1">K-BDS</span><span class="lg2"><small>시제품 (공식 서비스 아님)</small>유전체 AI 갤러리</span></a>
-  <nav id="mainnav"><a href="#/explore" data-r="explore">데이터 탐색</a><a href="#/match" data-r="match">결측 보완 분석</a><a href="#/techs" data-r="techs">기법과 AI 과제</a><a href="#/analyze" data-r="tools">분석 도구와 AI 모델</a><a href="#/method" data-r="method">연관성</a></nav>
+  <nav id="mainnav"><a href="#/explore" data-r="explore">데이터 탐색</a><a href="#/match" data-r="match">Human-Model 비교</a><a href="#/techs" data-r="techs">기법과 AI 과제</a><a href="#/analyze" data-r="tools">분석 도구와 AI 모델</a><a href="#/method" data-r="method">연관성</a></nav>
 </div></div>
 <div id="view"></div>
 <div class="drawer-bg" id="dbg"></div>
@@ -732,7 +735,7 @@ function kvPattern() {
 }
 const KCARDS = [
   ['모듈 1. 데이터 탐색', '연구 질문을 문장으로 넣으면 조건을 뽑아 K-BDS에서 찾고, 후보를 골라 추천과 요약을 보여 줌.', '#/explore', '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'],
-  ['모듈 2. 결측 보완 분석', '내 환자 데이터와 비슷한 아형의 세포주, 오가노이드 데이터를 K-BDS에서 찾아 없는 층을 채움.', '#/match', '<circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/><path d="M11.5 12h1"/>'],
+  ['모듈 2. Human-Model 비교', '환자 조직과 같은 환자 유래 쥐 조직, 세포주, 오가노이드의 차이를 뽑고, 내 데이터와 가장 비슷한 데이터를 추천함.', '#/match', '<circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/><path d="M11.5 12h1"/>'],
   ['기법과 AI 과제', '실험 기법 5개와 이어지는 AI 과제 25개, 과제별 실행 데모를 봄.', '#/techs', '<path d="M5 18h14M7 18V9l5-4 5 4v9M10 18v-5h4v5"/>'],
   ['분석 도구와 AI 모델', '많이 쓰는 도구, AI 모델 논문 178편, 데이터에 맞는 논문 추천, 결합 통계를 한곳에서 봄.', '#/tools', '<path d="M4 18l5-6 4 3 6-8"/><circle cx="19" cy="7" r="1.5"/>']
 ];
@@ -2463,7 +2466,7 @@ filter_vep -i annotated.vcf -filter "IMPACT is HIGH or IMPACT is MODERATE" -o hi
 // ================= 메뉴 묶음 (상단 메뉴 5개 + 안쪽 탭) =================
 const GROUPS = [
   {r:'explore', t:'데이터 탐색', tabs:[['explore','AI 에이전트 탐색'],['data','데이터셋 둘러보기'],['kbds','K-BDS 전체 목록']]},
-  {r:'match', t:'결측 보완 분석', tabs:[['match','Human-Model 매칭'],['space','내 데이터 공간']]},
+  {r:'match', t:'Human-Model 비교', tabs:[['match','4종 비교와 추천'],['space','내 데이터 공간']]},
   {r:'techs', t:'기법과 AI 과제', tabs:[['techs','실험 기법'],['tasks','AI 과제']]},
   {r:'tools', t:'분석 도구와 AI 모델', tabs:[['analyze','내 파일로 분석'],['tools','분석 도구'],['papers','AI 모델 논문'],['prec','데이터에 맞는 논문'],['stats','결합 통계']]},
   {r:'method', t:'연관성', tabs:[]}];
@@ -2580,54 +2583,100 @@ function qRun() {
   $$('#qres table.rt').forEach(sortable);
 }
 
-// ================= 모듈 2. Human-Model matched 결측 보완 =================
-const MODEL_RE = [['세포주', /cell ?lines?|세포주|\bHCT|\bPANC-?1|MIA ?PaCa|\bA549|\bMCF-?7/i, '2.3'], ['오가노이드', /organoid|오가노이드/i, '2.4'], ['PDX', /\bPDX\b|xenograft|이종이식/i, ''], ['마우스 모델', /mouse model|mice|murine|\bKPC\b|GEMM|마우스|생쥐/i, '1.2']];
+// ================= 모듈 2. Human-Model 4종 비교와 유사 데이터 추천 =================
+// Human = 환자에서 직접 떼어낸 조직, Model = 같은 환자에서 만든 쥐 조직(PDX), 세포주, 오가노이드
+const MT = [
+  {k:'human', l:'Human 환자 조직', s:'환자에서 직접 떼어낸 종양 조직', c:'#1a6fe0',
+    test:(d, t) => d.codes.includes('2.1') && !/\bPDX\b|xenograft|이종이식/i.test(t)},
+  {k:'pdx', l:'쥐 조직 (PDX)', s:'환자 종양을 면역결핍 쥐에 이식해 키운 조직', c:'#7c3aed',
+    test:(d, t) => /\bPDX\b|xenograft|이종이식/i.test(t) || ((d.codes.includes('1.2') || d.codes.includes('2.5')) && /patient[- ]derived|환자 ?유래/i.test(t))},
+  {k:'cl', l:'세포주', s:'환자 종양에서 만든 2D 배양 세포', c:'#0f766e',
+    test:(d, t) => d.codes.includes('2.3') || /cell ?lines?|세포주/i.test(t)},
+  {k:'org', l:'오가노이드', s:'환자 종양에서 만든 3D 배양 조직', c:'#c2410c',
+    test:(d, t) => d.codes.includes('2.4') || /organoid|오가노이드/i.test(t)}];
+const MTI = Object.fromEntries(MT.map(x => [x.k, x]));
+// 시료 종류끼리의 유사도 (보기용 예시 값). 실제로는 발현 상관, 변이 일치율로 계산해야 함
+const MSIM = {
+  human:{human:1, pdx:.82, org:.76, cl:.58},
+  pdx:  {human:.82, pdx:1, org:.74, cl:.62},
+  org:  {human:.76, pdx:.74, org:1, cl:.70},
+  cl:   {human:.58, pdx:.62, org:.70, cl:1}};
 const MGENES = {
   '췌장암 (PDAC)': [['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R273H'],['CDKN2A','ENSG00000147889','결실'],['SMAD4','ENSG00000141646','결실']],
   '대장암': [['APC','ENSG00000134982','R1450*'],['KRAS','ENSG00000133703','G12D'],['TP53','ENSG00000141510','R175H'],['PIK3CA','ENSG00000121879','E545K']],
   'default': [['TP53','ENSG00000141510','R273H'],['KRAS','ENSG00000133703','G12D'],['MYC','ENSG00000136997','증폭'],['CDKN2A','ENSG00000147889','결실']]};
-let MSTATE = {dis:0, assays:['5.2','5.1'], sub:'classical', mut:'KRAS G12D'};
+const MASSAYS = [['5.1','WGS/WES'],['5.2','Bulk RNA-seq'],['5.3','scRNA-seq'],['5.4','ATAC-seq'],['5.5','ChIP-seq']];
+let MSTATE = {dis:0, type:'human', assays:['5.2','5.1'], sub:'classical', mut:'KRAS G12D'};
 function viewMatch() {
-  return phero('<a href="#/">홈</a> / 결측 보완 분석', '모듈 2. Human-Model matched 결측 보완 분석', '내 환자 데이터와 비슷한 아형의 모델(세포주, 오가노이드, PDX, 마우스) 데이터를 K-BDS에서 찾고, Reference를 기준으로 모델 사이 차이를 뽑아 환자 데이터에 없는 층을 채움.')
-  + `<div class="wrap"><div class="dwarn" style="margin-top:16px"><b>데모 안내</b>: 환자 데이터는 이 화면에 올리지 않음. 아래 칸은 환자 데이터의 요약 정보(질병, 기법, 아형, 주요 변이)만 받음. 모델 찾기는 K-BDS 공개 과제 목록으로 실제로 하고, 발현, VAF, 후성유전 차이 값은 보기용 예시 값임. 실제로 돌리려면 K-BDS 파일 접근 API와 계산 서버가 필요함.</div>
-    <div class="sgrid" style="margin-top:14px"><div class="box"><h3>사용자 보유 환자 데이터 (요약만)</h3>
-      <label class="small">질병<select id="mdis">${QDIS.map((x, i) => `<option value="${i}" ${i === MSTATE.dis ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
-      <div class="small" style="margin-top:8px">가진 데이터 (기법)</div><div>${[['5.1','WGS/WES'],['5.2','Bulk RNA-seq'],['5.3','scRNA-seq'],['5.4','ATAC-seq'],['5.5','ChIP-seq']].map(([c, l]) => `<label class="small" style="margin-right:10px"><input type="checkbox" class="mas" value="${c}" ${MSTATE.assays.includes(c) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+  return phero('<a href="#/">홈</a> / Human-Model 비교', '모듈 2. Human-Model 비교와 유사 데이터 추천',
+    '환자에서 직접 떼어낸 조직(Human)과 같은 환자에서 만든 모델 3종(쥐 조직, 세포주, 오가노이드)의 시퀀싱 데이터를 비교해 4종 사이 차이를 뽑고, 사용자가 가진 데이터와 가장 비슷한 K-BDS 데이터를 추천함.')
+  + `<div class="wrap"><div class="dwarn" style="margin-top:16px"><b>데모 안내</b>: 환자 데이터는 이 화면에 올리지 않음. 아래 칸은 내 데이터의 요약 정보(시료 종류, 질병, 기법, 아형, 주요 변이)만 받음. 4종 시료 데이터 찾기와 추천 순위는 K-BDS 공개 과제 목록으로 실제로 계산하고, VAF, 발현 차이, 유사도 숫자는 보기용 예시 값임. 실제로 돌리려면 K-BDS 파일 접근 API와 계산 서버가 필요함.</div>
+    <div class="box"><h3>비교하는 4종 시료 <span class="en">Human 1종 + Model 3종, 모두 같은 환자에서 나옴</span></h3>
+      <div class="m4">${MT.map((x, i) => `<div class="m4c" style="border-top-color:${x.c}"><div class="small" style="color:${x.c};font-weight:700">${i ? 'Model' : 'Human'}</div><b>${x.l}</b><div class="small">${x.s}</div></div>`).join('')}</div></div>
+    <div class="sgrid" style="margin-top:14px"><div class="box"><h3>내가 가진 데이터 (요약만)</h3>
+      <label class="small">시료 종류<select id="mtype">${MT.map(x => `<option value="${x.k}" ${x.k === MSTATE.type ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
+      <label class="small" style="margin-left:10px">질병<select id="mdis">${QDIS.map((x, i) => `<option value="${i}" ${i === MSTATE.dis ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
+      <div class="small" style="margin-top:8px">기법</div><div>${MASSAYS.map(([c, l]) => `<label class="small" style="margin-right:10px"><input type="checkbox" class="mas" value="${c}" ${MSTATE.assays.includes(c) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
       <label class="small" style="display:block;margin-top:8px">아형<input id="msub" value="${esc(MSTATE.sub)}" style="width:100%"></label>
       <label class="small" style="display:block;margin-top:8px">주요 변이<input id="mmut" value="${esc(MSTATE.mut)}" style="width:100%"></label>
       <div class="qbox2" style="margin-top:10px;padding:10px"><div class="small">질문: "<b id="mq"></b>"</div></div>
-      <button class="runb" id="mrun2" style="margin-top:10px">▶ 비슷한 모델 찾기</button></div>
-    <div class="box"><h3>흐름</h3><ol class="mflow"><li><b>질문과 데이터</b>: 환자 요약과 질문을 받음</li><li><b>K-BDS 탐색</b>: 같은 질병의 세포주, 오가노이드, PDX, 마우스 과제를 Open API 목록에서 찾음</li><li><b>Human-Model matched 데이터셋</b>: 기법과 아형이 맞는 순서로 고름</li><li><b>Reference 기반 차이 추출</b>: 발현, VAF, 후성유전 표지를 같은 Reference(GRCh38)에 맞춰 비교</li><li><b>결측 보완</b>: 환자에게 없는 층(예: ATAC-seq)을 매칭 모델 데이터로 채움</li></ol><div class="qllm">LLM 자리 (지금은 규칙)</div></div></div>
+      <button class="runb" id="mrun2" style="margin-top:10px">▶ 4종 비교하고 추천받기</button></div>
+    <div class="box"><h3>에이전트 흐름</h3><ol class="mflow"><li><b>입력</b>: 내 데이터의 시료 종류, 질병, 기법, 아형, 주요 변이를 받음</li><li><b>K-BDS 탐색</b>: 같은 질병의 Human 환자 조직, 쥐 조직(PDX), 세포주, 오가노이드 과제를 공개 목록에서 찾음</li><li><b>맞추기</b>: 4종 모두 같은 Reference(GRCh38)에 정렬하고, 쥐 조직은 쥐 read를 걸러 사람 read만 씀</li><li><b>4종 차이 추출</b>: 변이(VAF), 발현, 종양 세포 비율, 미세환경 신호를 Human 기준으로 비교</li><li><b>유사 데이터 추천</b>: 내 데이터와의 유사도로 K-BDS 데이터 순위를 매김</li></ol><div class="qllm">LLM 자리 (지금은 규칙)</div></div></div>
     <div id="mres2"></div></div>`;
 }
-function mModels() {
-  const D = QDIS[MSTATE.dis];
+function mTypes(d, t) { return MT.filter(x => x.test(d, t)).map(x => x.k); }
+function mFind() {
+  const D = QDIS[MSTATE.dis], gene = (MSTATE.mut.match(/[A-Z][A-Z0-9]{1,6}/) || [''])[0];
   return DB.data.map(d => { const t = qText(d.id) + ' ' + d.title; if (!D.t.test(t)) return null;
-    const kinds = MODEL_RE.filter(([l, re, c]) => re.test(t) || (c && d.codes.includes(c))).map(x => x[0]); if (!kinds.length) return null;
-    const as = d.codes.filter(c => c.startsWith('5.')), share = as.filter(c => MSTATE.assays.includes(c)), extra = as.filter(c => !MSTATE.assays.includes(c));
+    const ks = mTypes(d, t); if (!ks.length) return null;
+    const best = ks.reduce((a, k) => MSIM[MSTATE.type][k] > MSIM[MSTATE.type][a] ? k : a, ks[0]), sim = MSIM[MSTATE.type][best];
+    const share = d.codes.filter(c => c.startsWith('5.') && MSTATE.assays.includes(c));
     const sub = MSTATE.sub && t.toLowerCase().includes(MSTATE.sub.toLowerCase()) ? 1 : 0;
-    return {d, kinds, share, extra, sub, s: 40 + share.length * 15 + extra.length * 10 + sub * 15 + (/subtype|아형/i.test(t) ? 5 : 0)};
+    const mut = gene && new RegExp('\\b' + gene + '\\b', 'i').test(t) ? 1 : 0;
+    const pd = /patient[- ]derived|환자 ?유래|matched|same patient|같은 환자/i.test(t) ? 1 : 0, multi = ks.length >= 2 ? 1 : 0;
+    const s = Math.min(100, Math.round(10 + sim * 50 + Math.min(2, share.length) * 10 + sub * 10 + mut * 5 + pd * 5 + multi * 5));
+    return {d, ks, best, sim, share, sub, mut, pd, multi, gene, s};
   }).filter(Boolean).sort((a, b) => b.s - a.s || byOrig(a.d, b.d));
 }
 function initMatch() {
-  const q = () => { const D = QDIS[MSTATE.dis]; $('#mq').textContent = `${D.l} 환자 샘플과 유사한 subtype(${MSTATE.sub || '미지정'})인 모델(세포주) 샘플을 찾아줘.`; };
-  const sync = () => { MSTATE.dis = +$('#mdis').value; MSTATE.assays = $$('.mas:checked').map(x => x.value); MSTATE.sub = $('#msub').value.trim(); MSTATE.mut = $('#mmut').value.trim(); q(); };
-  $$('#mdis,.mas,#msub,#mmut').forEach(x => x.addEventListener('input', sync)); $$('.mas').forEach(x => x.addEventListener('change', sync));
+  const q = () => { const D = QDIS[MSTATE.dis], as = MASSAYS.filter(([c]) => MSTATE.assays.includes(c)).map(x => x[1]).join(', ') || '기법 미지정';
+    $('#mq').textContent = `${D.l} ${MTI[MSTATE.type].l} ${as} 데이터를 가지고 있어. 같은 환자 유래 Human, 쥐 조직, 세포주, 오가노이드 사이 차이를 보고, 내 데이터와 가장 비슷한 데이터를 추천해줘.`; };
+  const sync = () => { MSTATE.dis = +$('#mdis').value; MSTATE.type = $('#mtype').value; MSTATE.assays = $$('.mas:checked').map(x => x.value); MSTATE.sub = $('#msub').value.trim(); MSTATE.mut = $('#mmut').value.trim(); q(); };
+  $$('#mdis,#mtype,.mas,#msub,#mmut').forEach(x => x.addEventListener('input', sync)); $$('.mas,#mtype,#mdis').forEach(x => x.addEventListener('change', sync));
   $('#mrun2').onclick = () => { sync(); mRun(); }; q(); mRun();
 }
 function mRun() {
-  const M = mModels(), top = M.slice(0, 6), D = QDIS[MSTATE.dis], G2 = MGENES[D.l] || MGENES.default;
-  const have = MSTATE.assays, layers = [['5.2','발현','Gene expression'],['5.1','VAF','Variant allele frequency'],['5.4','열린 크로마틴','Epigenetic mark (ATAC)'],['5.5','히스톤 표지','Epigenetic mark (ChIP)']];
-  const fill = layers.filter(([c]) => !have.includes(c)).map(([c, k, e]) => { const m = top.find(x => x.d.codes.includes(c)); return {c, k, e, m}; });
-  // 보기용 예시 값 (유전자마다 고정)
-  const ex = (g, i) => { const h = [...g].reduce((a, ch) => a + ch.charCodeAt(0), 0) + i * 7; return {fc: ((h % 37) / 10 - 1.6).toFixed(2), vp: (.18 + (h % 30) / 100).toFixed(2), vm: (.35 + (h % 50) / 100).toFixed(2), pk: h % 3 === 0 ? '없음' : h % 3 === 1 ? '있음 (H3K27ac)' : '약함'}; };
-  $('#mres2').innerHTML = `<div class="box"><h3>Human-Model matched 데이터셋 <span class="en">K-BDS 과제 ${M.length}개 중 상위 ${top.length}개</span></h3>
-    ${top.length ? `<div class="rwrap"><table class="rt"><thead><tr>${TH('ID')}${TH('데이터')}${TH('모델 종류')}${TH('겹치는 기법')}${TH('더 있는 기법 (보완 가능)')}${TH('매칭 점수')}</tr></thead><tbody>${top.map(x => `<tr data-go="${x.d.id}"><td class="mono">${x.d.id}</td><td>${esc((KROW.get(x.d.id) || [])[4] || x.d.title)}</td><td>${x.kinds.map(k => `<span class="ptag">${k}</span>`).join('')}</td><td>${x.share.map(c => DB.codes[c]).join(', ') || '–'}</td><td>${x.extra.map(c => `<b>${DB.codes[c]}</b>`).join(', ') || '–'}</td><td data-v="${x.s}" style="white-space:nowrap">${rbar(Math.min(100, x.s))}</td></tr>`).join('')}</tbody></table></div>
-    <div class="small" style="margin-top:6px">매칭 점수: 같은 질병 40 + 겹치는 기법마다 15 + 환자에게 없는 기법마다 10 + 아형 단어가 설명에 있으면 15 (+ subtype 언급 5). 모델 종류는 제목과 설명의 단어로 붙임.</div>` : '<div class="empty">같은 질병의 모델 과제를 찾지 못함</div>'}</div>
-    ${top.length ? `<div class="box"><h3>Reference 기반 모델 간 차이 정보 <span class="dtag">예시 값</span></h3><p class="small" style="margin:0 0 8px">Reference GRCh38 기준. 환자 = 사용자 보유 데이터, 모델 = 1순위 ${top[0].d.id}. 유전자 ID는 Ensembl 실제 값, 숫자는 보기용 예시 값.</p>
-      <div class="rwrap"><table class="rt st"><thead><tr><th>유전자</th><th>Ensembl</th><th>환자 주요 변이</th><th>발현 차이 log2 (모델/환자)</th><th>VAF 환자</th><th>VAF 모델</th><th>후성유전 표지 (모델)</th></tr></thead><tbody>${G2.map(([g, id, mu], i) => { const v = ex(g, i); return `<tr><td><b>${g}</b></td><td class="mono"><a href="https://www.ensembl.org/id/${id}" target="_blank" rel="noopener">${id}</a></td><td>${MSTATE.mut.toUpperCase().includes(g) ? esc(MSTATE.mut) : esc(mu)}</td><td>${v.fc}</td><td>${have.includes('5.1') ? v.vp : '<span class="small">환자 데이터 없음</span>'}</td><td>${v.vm}</td><td>${v.pk}</td></tr>`; }).join('')}</tbody></table></div></div>
-    <div class="box"><h3>결측 보완 계획</h3>${fill.length ? `<ul style="margin:0;padding-left:18px">${fill.map(f => `<li><b>${f.k}</b> (${f.e}): 환자 데이터에 없음 → ${f.m ? `매칭 모델 <a class="tlink" href="#/data/${f.m.d.id}">${f.m.d.id}</a>의 ${DB.codes[f.c]}로 채움` : 'K-BDS 매칭 모델에도 없어 비워 둠'}</li>`).join('')}</ul>` : '<div class="small">환자 데이터에 네 층이 모두 있어 채울 것이 없음.</div>'}
-      <p class="small" style="margin:8px 0 0">모델 값으로 채운 층은 환자에서 잰 값이 아니므로, 결과에 "모델 유래"로 따로 표시하고 해석해야 함.</p></div>` : ''}`;
+  const R = mFind(), D = QDIS[MSTATE.dis], G2 = MGENES[D.l] || MGENES.default, me = MSTATE.type;
+  const byType = Object.fromEntries(MT.map(x => [x.k, R.filter(r => r.ks.includes(x.k))]));
+  const nMulti = R.filter(r => r.multi).length;
+  // 보기용 예시 값 (유전자마다 고정). 순도 차이를 반영해 Human VAF는 낮고 세포주는 높게 둠
+  const ex = (g, i) => { const h = [...g].reduce((a, ch) => a + ch.charCodeAt(0), 0) + i * 7, b = .30 + (h % 20) / 100;
+    return {vaf:{human:(b * .75).toFixed(2), pdx:(b * 1.1).toFixed(2), cl:Math.min(.98, b * 1.45).toFixed(2), org:(b * 1.3).toFixed(2)},
+      fc:{pdx:((h % 13) / 10 - .6).toFixed(2), cl:((h % 29) / 10 - 1.4).toFixed(2), org:((h % 19) / 10 - .9).toFixed(2)}}; };
+  const TRAITS = [
+    ['종양 세포 비율', '40~60%', '70~90%', '거의 100%', '80~95%'],
+    ['사람 기질과 면역 세포', '있음', '쥐 세포로 바뀜', '없음', '없음 (일반 배양)'],
+    ['쥐 read 섞임', '없음', '있음, 걸러야 함', '없음', '없음'],
+    ['배양, 이식 중 변화', '해당 없음', '이식 세대마다 조금', '계대가 늘수록 큼', '중간'],
+    ['Human과 발현 상관', '1 (기준)', String(MSIM.human.pdx), String(MSIM.human.cl), String(MSIM.human.org)]];
+  const top = R.slice(0, 8), best = top[0];
+  const reason = r => [`같은 질병`, r.best === me ? `같은 시료 종류(${MTI[r.best].l})` : `${MTI[r.best].l}, 내 데이터와 유사도 ${r.sim}`, r.share.length ? `겹치는 기법 ${r.share.map(c => DB.codes[c]).join(', ')}` : '', r.sub ? `아형 "${esc(MSTATE.sub)}" 언급` : '', r.mut ? `${r.gene} 언급` : '', r.pd ? '환자 유래 언급' : '', r.multi ? '한 과제에 2종 이상' : ''].filter(Boolean).join(', ');
+  $('#mres2').innerHTML = `<div class="box"><h3>1. K-BDS에서 찾은 4종 시료 데이터 <span class="en">${esc(D.l)}, 과제 ${R.length}개</span></h3>
+      <div class="m4">${MT.map(x => { const L = byType[x.k]; return `<div class="m4c" style="border-top-color:${x.c}"><b>${x.l}</b> <span class="small">${L.length}개</span>${x.k === me ? ' <span class="ptag">내 데이터 종류</span>' : ''}<div style="margin-top:4px">${L.slice(0, 4).map(r => `<a class="tlink mono" href="#/data/${r.d.id}" title="${esc(r.d.title)}">${r.d.id}</a>`).join(' ') || '<span class="small">K-BDS에 없음</span>'}</div></div>`; }).join('')}</div>
+      <p class="small" style="margin:8px 0 0">한 과제 안에 2종 이상이 함께 있는 과제: ${nMulti}개. 같은 환자에서 나온 4종이 한 과제에 모두 있는 경우는 드물어, 지금은 같은 질병 기준으로 모음. 같은 환자인지는 시료 메타데이터의 환자 ID로 확인해야 함 (K-BDS 메타데이터에 환자 ID 칸이 필요함).</p></div>
+    <div class="box"><h3>2. 4종 시료 사이 차이 <span class="dtag">예시 값</span></h3>
+      <p class="small" style="margin:0 0 6px">시료 종류별 특성. 칸의 값은 일반적인 경향을 보여 주는 예시이고, 실제 데이터에서 계산한 값이 아님.</p>
+      <div class="rwrap"><table class="rt st"><thead><tr><th>항목</th>${MT.map(x => `<th style="color:${x.c}">${x.l}</th>`).join('')}</tr></thead><tbody>${TRAITS.map(r => `<tr><td><b>${r[0]}</b></td>${r.slice(1).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin:12px 0 6px">유전자별 차이. Reference GRCh38 기준. 유전자 ID는 Ensembl 실제 값, VAF와 발현 차이는 보기용 예시 값.</p>
+      <div class="rwrap"><table class="rt st"><thead><tr><th rowspan="2">유전자</th><th rowspan="2">Ensembl</th><th rowspan="2">환자 주요 변이</th><th colspan="4">VAF</th><th colspan="3">발현 차이 log2 (모델 / Human)</th></tr><tr>${MT.map(x => `<th>${x.l.replace(' 환자 조직', '').replace(' (PDX)', '')}</th>`).join('')}${MT.slice(1).map(x => `<th>${x.l.replace(' (PDX)', '')}</th>`).join('')}</tr></thead><tbody>${G2.map(([g, id, mu], i) => { const v = ex(g, i); return `<tr><td><b>${g}</b></td><td class="mono"><a href="https://www.ensembl.org/id/${id}" target="_blank" rel="noopener">${id}</a></td><td>${MSTATE.mut.toUpperCase().includes(g) ? esc(MSTATE.mut) : esc(mu)}</td>${MT.map(x => `<td>${v.vaf[x.k]}</td>`).join('')}${MT.slice(1).map(x => `<td>${v.fc[x.k]}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+      <p class="small" style="margin:8px 0 0">읽는 법: Human 조직은 기질과 면역 세포가 섞여 같은 변이라도 VAF가 낮게 나옴. 쥐 조직은 기질이 쥐 세포로 바뀌어 사람 read만 남기면 종양 비율이 높아짐. 세포주는 기질이 없고 배양 중 변이가 더해질 수 있어 Human과 가장 멀어짐.</p></div>
+    <div class="box"><h3>3. 내 데이터와 가장 비슷한 데이터 추천 <span class="en">내 데이터: ${MTI[me].l}</span></h3>
+      <p class="small" style="margin:0 0 4px">시료 종류별 유사도 <span class="dtag">예시 값</span></p>
+      <div class="msim">${MT.map(x => ({x, v:MSIM[me][x.k]})).sort((a, b) => b.v - a.v).map(({x, v}) => `<div class="msr"><span>${x.l}${x.k === me ? ' (같은 종류)' : ''}</span><div class="msb"><div style="width:${v * 100}%;background:${x.c}"></div></div><b>${v.toFixed(2)}</b></div>`).join('')}</div>
+      ${best ? `<div class="qbox2" style="margin:12px 0 8px;padding:10px"><b>추천 1순위: <a class="tlink" href="#/data/${best.d.id}">${best.d.id}</a></b> ${esc((KROW.get(best.d.id) || [])[4] || best.d.title)}<div class="small">이유: ${reason(best)}</div></div>
+      <div class="rwrap"><table class="rt"><thead><tr>${TH('ID')}${TH('데이터')}${TH('시료 종류')}${TH('추천 점수')}${TH('추천 이유')}</tr></thead><tbody>${top.map(r => `<tr data-go="${r.d.id}"><td class="mono">${r.d.id}</td><td>${esc((KROW.get(r.d.id) || [])[4] || r.d.title)}</td><td>${r.ks.map(k => `<span class="ptag" style="color:${MTI[k].c}">${MTI[k].l}</span>`).join('')}</td><td data-v="${r.s}" style="white-space:nowrap">${rbar(r.s)}</td><td class="small">${reason(r)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="small" style="margin-top:6px">추천 점수: 같은 질병 10 + 시료 종류 유사도 × 50 (같은 종류면 50) + 겹치는 기법마다 10 (최대 20) + 아형 언급 10 + 주요 변이 유전자 언급 5 + 환자 유래 언급 5 + 한 과제에 2종 이상 5, 최대 100. 지금은 시료 종류 유사도가 예시 값이라, 실제 데이터가 연결되면 내 데이터와 후보 데이터의 발현 상관과 변이 일치율로 바꿔야 함.</div>`
+      : '<div class="empty">같은 질병의 4종 시료 과제를 찾지 못함</div>'}</div>`;
   $$('#mres2 table.rt').forEach(sortable);
 }
 

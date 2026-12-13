@@ -33,14 +33,6 @@ function orbit() {
   return `<div class="orbit"><svg class="ob" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" class="o1"/><circle cx="50" cy="50" r="42" class="o2"/><circle cx="50" cy="50" r="21" class="o3"/>${lines}</svg>
     <div class="ocenter">K-BDS<small>유전체 AI 갤러리</small></div>${nodes}</div>`;
 }
-function helixH() {
-  let h = '', p1 = '', p2 = '';
-  for (let x = 0; x <= 640; x += 4) { const y1 = 60 + 34 * Math.sin(x / 42), y2 = 60 + 34 * Math.sin(x / 42 + Math.PI);
-    p1 += `${p1 ? 'L' : 'M'}${x} ${y1.toFixed(1)}`; p2 += `${p2 ? 'L' : 'M'}${x} ${y2.toFixed(1)}`;
-    if (x % 16 === 0) h += `<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="#bfe3ff" stroke-opacity=".28" stroke-width="1.5"/>`; }
-  return `<svg class="khelix" viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hxf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity="1"/><stop offset=".8" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="hxm"><rect width="640" height="120" fill="url(#hxf)"/></mask></defs><g mask="url(#hxm)">${h}<path d="${p1}" stroke="#d7efff" stroke-opacity=".55" stroke-width="2.2" fill="none"/><path d="${p2}" stroke="#d7efff" stroke-opacity=".38" stroke-width="2.2" fill="none"/></g></svg>`;
-}
-
 // focus swap: faded circles <-> search
 document.addEventListener('click', e => {
   const h = e.target.closest('.khero'); if (!h) return;
@@ -51,15 +43,126 @@ document.addEventListener('click', e => {
   if (!n) h.classList.remove('orbmode');
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.khero.orbmode').forEach(h => h.classList.remove('orbmode')); });
-function kvPattern() {
-  let s = 7; const r = () => { s = (s*9301+49297)%233280; return s/233280; };
-  let h = '';
-  for (let i = 0; i < 0; i++) { const ox = i ? 980 : 120, sh = i ? 0 : 1.6; let p1 = '', p2 = '';
-    for (let y = -20; y <= 640; y += 8) { const x1 = ox + 70*Math.sin(y/48+sh), x2 = ox + 70*Math.sin(y/48+sh+Math.PI); p1 += `${p1?'L':'M'}${x1} ${y}`; p2 += `${p2?'L':'M'}${x2} ${y}`;
-      if (y % 24 === 0) h += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#bfe3ff" stroke-opacity=".18"/>`; }
-    h += `<path d="${p1}" stroke="#d7efff" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="${p2}" stroke="#d7efff" stroke-opacity=".25" stroke-width="2" fill="none"/>`; }
-  for (let i = 0; i < 70; i++) h += `<circle cx="${r()*1200}" cy="${r()*620}" r="${1+r()*2.4}" fill="#e0f2fe" opacity="${.15+r()*.35}"/>`;
-  return `<svg class="kvbg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">${h}</svg>`;
+function helixH() { return '<canvas class="khelix" id="khelix" aria-hidden="true"></canvas>'; }
+function kvPattern() { return '<canvas class="kvbg" id="kvbg" aria-hidden="true"></canvas>'; }
+
+// ---- 첫 화면 배경: 입자 물결과 입자 DNA 이중나선 (Genome-Orbit.html의 helix, shell 수식을 가볍게 옮김) ----
+const HFX = { stop: null };
+function homeFx() {
+  if (HFX.stop) HFX.stop();
+  const bg = $('#kvbg'), hx = $('#khelix'); if (!bg || !hx) return;
+  const {sin, cos, sqrt, PI, min, max, abs} = Math, TAU = PI * 2;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = min(2, devicePixelRatio || 1);
+  let seed = 98243; const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296, signed = () => rand() * 2 - 1;
+  const clamp = t => min(1, max(0, t)), smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
+  let mobile = innerWidth <= 760;
+  // 이중나선: 원본 build(0)과 같은 반지름 .219, 피치 .95, 가닥 둘(k*PI), 염기쌍은 k/7*R 위치의 점
+  const PITCH = .95, R = .219; let LEN = 3.4;
+  let hdots;
+  function buildHelix() {
+    seed = 98243; const a = [];
+    const per = mobile ? 5 : 9, stepA = mobile ? .016 : .010;
+    for (let k = 0; k < 2; k++) for (let y = -LEN / 2; y < LEN / 2; y += stepA) {
+      const r = .045 + rand() * .011;
+      for (let i = 0; i < per; i++) {   // 뼈대: 작은 덩어리를 이루는 점 (원본 sphere()의 구면 표본)
+        const j = signed(), h = rand() * TAU, u = sqrt(1 - j * j), s = r * (1 + .14 * signed());
+        a.push(y, 0, k, u * cos(h) * s, j * s, u * sin(h) * s, .55 + rand() * .9, rand() < .06 ? 1 : 0);
+      }
+    }
+    for (let y = -LEN / 2; y < LEN / 2; y += .034) for (let k = -7; k <= 7; k++) {   // 염기쌍
+      if (!k) continue;
+      for (let i = 0; i < (mobile ? 1 : 2); i++) a.push(y + signed() * .004, 1, k / 7, signed() * .006, signed() * .006, signed() * .006, .45 + rand() * .5, 1);
+    }
+    hdots = new Float32Array(a);
+  }
+  // 물결: 원본 shell의 bend 식을 평면 막에 적용한 입자 격자
+  let wdots;
+  function buildWave() {
+    seed = 1234; const a = [], nx = mobile ? 80 : 170, nz = mobile ? 26 : 44;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) a.push(-1.3 + 2.6 * (i + rand() * .8) / nx, -1 + 2 * (j + rand() * .8) / nz, rand(), rand());
+    wdots = new Float32Array(a);
+  }
+  const cb = bg.getContext('2d'), ch = hx.getContext('2d');
+  let BW, BH, HW, HH;
+  function fit() {
+    mobile = innerWidth <= 760;
+    BW = bg.clientWidth; BH = bg.clientHeight; HW = hx.clientWidth; HH = hx.clientHeight;
+    for (const [c, x, w, h] of [[bg, cb, BW, BH], [hx, ch, HW, HH]]) { c.width = w * D; c.height = h * D; x.setTransform(D, 0, 0, D, 0, 0); }
+    LEN = Math.ceil((HW / (HH * (mobile ? 1.35 : 1.25)) + .6) / PITCH) * PITCH;   // 캔버스 폭보다 길게, 피치의 배수로
+    buildHelix(); buildWave();
+  }
+  // 마우스 패럴랙스 (원본 orbit()의 mx, my처럼 아주 작게)
+  let tx = 0, ty = 0, mx = 0, my = 0;
+  const onMove = e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; };
+  const BINS = 8, bx = Array.from({length: BINS}, () => []);
+  function flush(c, color) {
+    for (let b = 0; b < BINS; b++) { const L = bx[b]; if (!L.length) continue; c.globalAlpha = (b + .5) / BINS; c.fillStyle = color; c.beginPath();
+      for (let i = 0; i < L.length; i += 3) { c.moveTo(L[i] + L[i + 2], L[i + 1]); c.arc(L[i], L[i + 1], L[i + 2], 0, TAU); } c.fill(); L.length = 0; }
+    c.globalAlpha = 1;
+  }
+  function drawWave(t) {
+    cb.clearRect(0, 0, BW, BH);
+    const cx = BW / 2, cy = BH * .58, sc = max(BW * .52, 420), yaw = .18 * mx, tilt = .42 + .06 * my;
+    const ca = cos(yaw), sa = sin(yaw), ct = cos(tilt), st = sin(tilt);
+    const light = [], blue = [];
+    for (let i = 0; i < wdots.length; i += 4) {
+      const u = wdots[i], w = wdots[i + 1], g = wdots[i + 2];
+      const x = u * ca - w * sa, z = u * sa + w * ca;
+      const v = .5 * w + t * .12;
+      const bend = .064 * sin(4 * x + v * 3 + z * 1.8 + t * .35) * cos(3 * z - 2 * v) + .035 * cos(6 * v - 3 * x + z * 4) + .018 * sin(10 * x + 6 * z + t * .5) * cos(8 * v - z);
+      const y = bend * 2.2;
+      const yy = y * ct - z * st, zz = y * st + z * ct, depth = 1 / (1 - zz * .38);
+      const sx = cx + x * sc * depth + mx * 14, sy = cy + yy * sc * depth + my * 10;
+      if (sx < -4 || sx > BW + 4 || sy < -4 || sy > BH + 4) continue;
+      // 가운데(제목과 검색창 자리)는 약하게
+      const dx = (sx - BW / 2) / (BW * .34), dy = (sy - BH * .3) / (BH * .34), calm = .25 + .75 * smooth(sqrt(dx * dx + dy * dy) - .35);
+      const rim = smooth(min(sx, BW - sx) / (BW * .14)) * smooth(min(sy, BH - sy) / (BH * .12));   // 캔버스 가장자리에서 흐려짐
+      const a = clamp((.34 + .7 * (depth - .8)) * calm * rim * (.65 + .35 * g));
+      const b = min(BINS - 1, a * BINS | 0); if (b < 1) continue;
+      bx[b].push(sx, sy, max(.45, (.5 + g * .9) * depth));
+    }
+    flush(cb, '#dff1ff');
+  }
+  function drawHelix(t) {
+    ch.clearRect(0, 0, HW, HH);
+    const sc = HH * (mobile ? 1.35 : 1.25), X = HW / 2 + mx * 10, Y = HH / 2 + my * 6;
+    const spin = t * .32 + mx * .3, travel = (t * .05) % LEN, tilt = .12 * my;
+    const fade = HW * .18;
+    const bins2 = [[], []];
+    for (let i = 0; i < hdots.length; i += 8) {
+      let a = hdots[i] - travel; if (a < -LEN / 2) a += LEN;
+      const sx0 = X + a * sc; if (sx0 < -10 || sx0 > HW + 10) continue;
+      const th = a * TAU / PITCH + spin;
+      let x, y, z;
+      if (hdots[i + 1] === 0) { const ph = th + hdots[i + 2] * PI; x = R * cos(ph) + hdots[i + 3]; z = R * sin(ph) + hdots[i + 5]; y = hdots[i + 4]; }
+      else { const h = hdots[i + 2] * R; x = h * cos(th) + hdots[i + 3]; z = h * sin(th) + hdots[i + 5]; y = hdots[i + 4]; }
+      const yy = x * cos(tilt) - z * sin(tilt), zz = x * sin(tilt) + z * cos(tilt);
+      const depth = 1 / (1 - zz * .52), sx = X + a * sc, sy = Y + yy * sc * depth;   // 원근은 축에 수직인 방향에만
+      const edge = min(clamp(sx / fade), clamp((HW - sx) / fade));
+      const al = clamp((.35 + .75 * (depth - .8)) * smooth(edge));
+      const b = min(BINS - 1, al * BINS | 0); if (b < 1) continue;
+      const tgt = hdots[i + 7] ? 1 : 0;
+      (bins2[tgt][b] ||= []).push(sx, sy, max(.5, hdots[i + 6] * depth * (mobile ? .9 : 1.15)));
+    }
+    for (const [k, col] of [[0, '#ffffff'], [1, '#a9d4ff']]) { for (let b = 0; b < BINS; b++) bx[b] = bins2[k][b] || []; flush(ch, col); }
+  }
+  let raf = 0, t0 = performance.now();
+  function frame(now) {
+    if (!bg.isConnected) { HFX.stop(); return; }
+    mx += (tx - mx) * .05; my += (ty - my) * .05;
+    const t = (now - t0) / 1000;
+    drawWave(t); drawHelix(t);
+    raf = requestAnimationFrame(frame);
+  }
+  const ro = new ResizeObserver(() => { fit(); if (still) { drawWave(0); drawHelix(0); } });
+  const onVis = () => { if (still) return; if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); };
+  const onHash = () => { if (location.hash.replace(/^#\/?/, '')) HFX.stop(); };
+  fit(); ro.observe(bg); ro.observe(hx);
+  if (still) { drawWave(0); drawHelix(0); }
+  else { addEventListener('pointermove', onMove, {passive: true}); document.addEventListener('visibilitychange', onVis); raf = requestAnimationFrame(frame); }
+  addEventListener('hashchange', onHash);
+  HFX.stop = () => { cancelAnimationFrame(raf); raf = 0; ro.disconnect(); removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onVis); removeEventListener('hashchange', onHash); HFX.stop = null; };
 }
 const KCARDS = [
   ['모듈 1. 데이터 탐색', '연구 질문을 문장으로 넣으면 조건을 뽑아 K-BDS에서 찾고, 후보를 골라 추천과 요약을 보여 줌.', '#/explore', '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'],
@@ -119,6 +222,7 @@ function initHome() {
     $('#sres').innerHTML = `<div class="res" style="--n:${cols.length}">${cols.join('')}</div>`;
   }
   $('#q').addEventListener('input', run); $('#qt').addEventListener('change', run); $('#go').onclick = run;
+  homeFx();
 }
 function openAxis(a) {
   const cs = Object.keys(DB.codes).filter(c => c.split('.')[0] === a);

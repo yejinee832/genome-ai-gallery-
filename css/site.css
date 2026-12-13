@@ -666,3 +666,8 @@ body.sub { background:linear-gradient(180deg,#0b3a8f 0px,#0e57c9 180px,#5aa3e2 3
 .anleg { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; margin-top:6px; } .anleg i, i.dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
 table.ankv { width:100%; border-collapse:collapse; font-size:13px; } table.ankv td { padding:6px 4px; border-bottom:1px solid #eef2f7; } table.ankv td:last-child { text-align:right; font-weight:700; color:var(--deep); }
 @media (max-width:760px) { .anstats { grid-template-columns:1fr 1fr; } }
+/* 첫 화면 입자 배경 (homeFx) */
+.kvbg { pointer-events:none; display:block; }
+canvas.khelix { display:block; width:100%; pointer-events:none; }
+.kvin > canvas.khelix { max-width:980px; height:150px; margin:26px auto 0; }
+@media (max-width:900px) { .kvin > canvas.khelix { height:96px; margin-top:12px; } }

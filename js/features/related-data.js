@@ -65,7 +65,7 @@ const RELST = {};
 const RELC = new Map();  // DB.data는 바뀌지 않으므로 데이터별 연관 목록을 한 번만 계산함
 function relAll(d) { if (!RELC.has(d)) RELC.set(d, DB.data.filter(e => e !== d).map(e => rel(d, e)).filter(r => r.score > 0).sort((a, b) => b.score - a.score || byOrig(a.e, b.e))); return RELC.get(d); }
 function relCount(d) { return relAll(d).filter(r => r.score >= 40).length; }
-function relState(id) { return RELST[id] || (RELST[id] = {min: 40, kind: '', src: '', q: '', ax: {}, n: 10, code: ''}); }
+function relState(id) { return RELST[id] || (RELST[id] = {min: 40, kind: '', src: '', q: '', ax: {}, n: 10, code: '', view: 'card'}); }
 const rchip = (c, on) => `<span class="chip rchip${on ? ' on' : ''}" data-rcode="${c}" title="이 범주의 데이터 전체를 아래 표로 보기"><i>${c}</i>${DB.codes[c]}</span>`;
 function relFiltered(d, st) {
   const q = st.q.trim().toLowerCase();
@@ -82,7 +82,14 @@ function relPanel(d) {
       <input class="rfq" placeholder="제목, 번호 찾기" value="${esc(st.q)}"></div>
     <div class="relrow"><b>반드시 같아야 할 축</b>${AX.map(a => `<label class="small"><input type="checkbox" class="rfa" value="${a}"${st.ax[a] ? ' checked' : ''}> ${DB.axes[a]}</label>`).join(' ')}</div>
     <div class="relrow"><b>이 데이터의 범주</b>${mine.map(c => rchip(c, st.code === c)).join('')}<span class="small">누르면 그 범주의 데이터 전체가 아래 표로 열림</span></div></div>`;
-  h += `<div class="small" style="margin:6px 0">연관 데이터 ${all.length}개 중 조건에 맞는 <b>${rs.length}개</b>, 연관성 점수 높은 순으로 ${Math.min(st.n, rs.length)}개 보임 (<a class="tlink" href="#/method">점수 계산 방법</a>)</div>`;
+  const card = st.view !== 'table', shown = card ? Math.min(4, rs.length) : Math.min(st.n, rs.length);
+  h += `<div class="relsum"><div class="small">연관 데이터 ${all.length}개 중 조건에 맞는 <b>${rs.length}개</b>, 연관성 점수 높은 순으로 ${shown}개 보임 (<a class="tlink" href="#/method">점수 계산 방법</a>)</div>
+    <div class="rseg" role="tablist"><button class="rview${card ? ' on' : ''}" data-view="card" role="tab" aria-selected="${card}">🔮 카드 뷰 (Top 4)</button><button class="rview${card ? '' : ' on'}" data-view="table" role="tab" aria-selected="${!card}">📋 전체 표로 보기</button></div></div>`;
+  if (card) h += rs.length ? `<div class="rorbs">${rs.slice(0, 4).map(r => orbCard(d, r)).join('')}</div>
+    <div style="text-align:center;margin-top:12px"><button class="reset rview rtotable" data-view="table" style="width:auto;padding:7px 18px">전체 ${rs.length}개 데이터 표로 자세히 보기 ›</button></div>
+    <div class="small" style="margin-top:6px">카드를 누르면 그 데이터 카드로 이동. 한글 설명과 추천 이유는 범주 번호로 자동으로 만든 문장이라 원문 내용과 다를 수 있음.</div>`
+    : '<div class="small">조건에 맞는 연관 데이터가 없음. 점수 기준이나 추천 종류 조건을 줄여 보세요.</div>';
+  else {
   // 표: 데이터(ID와 제목) | 연관성 | 추천 종류 | 같은 범주와 다른 범주. 같은 정보를 두 번 보여 주지 않음
   const same = r => AX.filter(a => r.m[a]).flatMap(a => axset(r.e, a).filter(c => axset(d, a).includes(c))).map(c => `<span class="rlink rsame" data-rcode="${c}">${DB.codes[c]}</span>`).join('');
   const diff = r => AX.filter(a => !r.m[a] && axset(r.e, a).length && axset(d, a).length).map(a => `${DB.axes[a]} ${axset(r.e, a).map(c => `<span class="rlink" data-rcode="${c}">${DB.codes[c]}</span>`).join(', ')}`).join(', ');
@@ -91,6 +98,7 @@ function relPanel(d) {
     `</tbody></table></div>${rs.length > st.n ? `<div style="text-align:center;margin-top:6px"><button class="reset rmore" style="width:auto;padding:5px 14px">더 보기 (${rs.length - st.n}개 남음)</button></div>` : ''}`
     : '<div class="small">조건에 맞는 연관 데이터가 없음. 점수 기준이나 추천 종류 조건을 줄여 보세요.</div>';
   h += '<div class="small" style="margin-top:6px">같은 범주는 이 데이터셋과 겹치는 범주, "다름"은 겹치지 않는 범주. 범주 이름을 누르면 그 범주 표가 아래에 열림. 행을 누르면 그 데이터 카드로 이동.</div>';
+  }
   if (st.code) { const rows = DB.data.filter(e => e.codes.includes(st.code)).sort(byOrig);
     h += `<div class="relcode"><div class="relch"><b>${st.code} ${DB.codes[st.code]}</b> 범주의 데이터 전체 ${rows.length}개 <button class="reset rclose" style="width:auto;padding:3px 12px;margin-left:8px">닫기</button></div>${dataTable(rows)}</div>`; }
   return h;
@@ -101,8 +109,11 @@ document.addEventListener('click', e => {
   const st = relState(box.dataset.id);
   const rc = e.target.closest('[data-rcode]'); if (rc) { e.stopPropagation(); st.code = st.code === rc.dataset.rcode ? '' : rc.dataset.rcode; relDraw(box); setTimeout(() => { const t = box.querySelector('.relcode'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }, 30); return; }
   if (e.target.closest('.rmore')) { st.n += 20; relDraw(box); return; }
+  const rv = e.target.closest('.rview'); if (rv) { st.view = rv.dataset.view; st.n = 10; relDraw(box); return; }
+  const oc = e.target.closest('.orbcard[data-go]'); if (oc) { e.stopPropagation(); jump(oc.dataset.go); return; }
   if (e.target.closest('.rclose')) { st.code = ''; relDraw(box); return; }
 }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const oc = e.target.closest && e.target.closest('.orbcard[data-go]'); if (oc) { e.preventDefault(); jump(oc.dataset.go); } });
 document.addEventListener('change', e => {
   const box = e.target.closest('.rel[data-id]'); if (!box) return; const st = relState(box.dataset.id);
   if (e.target.classList.contains('rf')) { const k = e.target.dataset.k; st[k] = k === 'min' ? +e.target.value : e.target.value; }
@@ -112,4 +123,46 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { if (!e.target.classList.contains('rfq')) return; const box = e.target.closest('.rel[data-id]'); const st = relState(box.dataset.id); st.q = e.target.value; st.n = 10;
   const pos = e.target.selectionStart; relDraw(box); const inp = box.querySelector('.rfq'); inp.focus(); inp.setSelectionRange(pos, pos); });
+
+// ================= 연관 데이터 카드 뷰 (유리구슬) =================
+// 실험 기법으로 구슬 색과 그림을 고름: 후성유전이 있으면 보라(이중나선), 전사체는 파랑(세포), 변이와 그 밖은 초록(분자 연결망)
+const ORBK = {
+  rna: {c: 'rna', svg: '<circle cx="24" cy="24" r="15" fill="none" stroke-width="2"/><circle cx="21" cy="22" r="5.5" stroke-width="1.8"/><circle cx="21" cy="22" r="1.8" stroke="none"/><ellipse cx="30.5" cy="29" rx="3.2" ry="1.8" fill="none" stroke-width="1.6" transform="rotate(-25 30.5 29)"/><circle cx="29" cy="17" r="1.3" stroke="none"/><circle cx="16" cy="31" r="1.1" stroke="none"/><circle cx="33" cy="22" r=".9" stroke="none"/>'},
+  epi: {c: 'epi', svg: '<path d="M17 8c0 8 14 8 14 16s-14 8-14 16" fill="none" stroke-width="2.2"/><path d="M31 8c0 8-14 8-14 16s14 8 14 16" fill="none" stroke-width="2.2" opacity=".75"/><path d="M19 12.5h10M21.5 17h5M21.5 31h5M19 35.5h10M18.5 24h11" stroke-width="1.6" opacity=".7"/>'},
+  dna: {c: 'dna', svg: '<path d="M24 24 13 15M24 24l12-7M24 24l-2 13M24 24l11 9M13 15l-1 12M36 17l1 11" stroke-width="1.6" opacity=".8"/><circle cx="24" cy="24" r="4.2" stroke="none"/><circle cx="13" cy="15" r="3" stroke="none"/><circle cx="36" cy="17" r="3.2" stroke="none"/><circle cx="22" cy="37" r="2.8" stroke="none"/><circle cx="35" cy="33" r="2.4" stroke="none"/><circle cx="12" cy="27" r="2.2" stroke="none"/><circle cx="37" cy="28" r="1.7" stroke="none"/>'},
+};
+const orbKind = e => { const t = axset(e, '5'); return t.some(c => ['5.4','5.5','5.6'].includes(c)) ? 'epi' : t.some(c => ['5.2','5.3','5.7'].includes(c)) ? 'rna' : 'dna'; };
+const josa = (w, a, b) => { const ch = w.charCodeAt(w.length - 1); return w + (ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 ? a : b); };
+// 범주 이름을 이어 붙여 1~2줄짜리 한글 설명을 만듦
+function orbSummary(e) {
+  const sm = axset(e, '2').map(c => DB.codes[c]), org = names(e, '4'), te = names(e, '5');
+  const what = [org, sm.length ? sm.reduce((x, y) => josa(x, '과', '와') + ' ' + y) : ''].filter(Boolean).join(' ');
+  const tail = [names(e, '3'), names(e, '6')].filter(Boolean).join(', ');
+  return `${what ? josa(what, '을', '를') + ' ' : ''}${te ? te + '로 분석한 ' : ''}데이터${tail ? ` (${tail})` : ''}`;
+}
+// 추천 이유 2~3줄: 겹치는 범주, 기법 관계, 추천 종류의 뜻
+function orbWhy(d, r) {
+  const e = r.e, ov = a => axset(e, a).filter(c => axset(d, a).includes(c)).map(c => DB.codes[c]);
+  const out = [], same = ['2', '4', '3'].flatMap(ov);
+  if (same.length) out.push(josa(same.join(', '), '이', '가') + (same.length > 1 ? ' 모두 같음' : ' 같음'));
+  if (r.m['5']) out.push(`같은 기법 (${ov('5').join(', ')})`);
+  else if (axset(e, '5').length && r.m['4']) out.push(`다른 기법 (${names(e, '5')})으로 같은 조직을 봄`);
+  if (r.kinds.includes('comb')) out.push('같은 비교 설계라 결합 통계 가능');
+  else if (r.kinds.includes('omx')) out.push('다중 오믹스 보완 분석 가능');
+  else if (r.kinds.includes('rep')) out.push('같은 조건과 기법이라 재현 확인용');
+  else if (r.m['6']) out.push(`같은 연구 성격 (${ov('6').join(', ')})`);
+  return out.slice(0, 3);
+}
+function orbCard(d, r) {
+  const e = r.e, k = ORBK[orbKind(e)];
+  const tags = ['2', '3', '4', '5'].flatMap(a => axset(e, a)).slice(0, 4).map(c => `<span class="otag">#${DB.codes[c].replace(/\s+/g, '')}</span>`).join('');
+  return `<div class="orbcard o-${k.c}" data-go="${e.id}" tabindex="0" role="link" aria-label="${e.id} 데이터 카드로 이동">
+    <div class="opills"><span class="opill score">연관성 ${r.score}점</span>${r.kinds.map(x => `<span class="opill ${x}">${RK[x]}</span>`).join('')}</div>
+    <div class="orb" aria-hidden="true"><span class="orbglow"></span><svg viewBox="0 0 48 48">${k.svg}</svg><span class="orbshine"></span></div>
+    <div class="oid">${e.id}${e.auto ? ' <span class="rauto">자동</span>' : ''}</div>
+    <div class="otitle">${esc(e.title)}</div>
+    <div class="osum">${esc(orbSummary(e))}</div>
+    <div class="owhy"><b>추천 이유</b><ul>${orbWhy(d, r).map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
+    <div class="otags">${tags}</div></div>`;
+}
 

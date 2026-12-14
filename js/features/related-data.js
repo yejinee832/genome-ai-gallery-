@@ -126,11 +126,34 @@ document.addEventListener('input', e => { if (!e.target.classList.contains('rfq'
 
 // ================= 연관 데이터 카드 뷰 (유리구슬) =================
 // 실험 기법으로 구슬 색과 그림을 고름: 후성유전이 있으면 보라(이중나선), 전사체는 파랑(세포), 변이와 그 밖은 초록(분자 연결망)
+// 구슬 안 그림 (viewBox 0 0 100 100). 선은 흰색, 빛 번짐은 CSS의 drop-shadow로 줌
+function orbHelix(cx, cy, len, amp, turns, rot, w) {
+  const N = 48, A = [], B = [], R = [];
+  for (let k = 0; k <= N; k++) { const t = k / N, x = cx - len / 2 + len * t, ph = t * turns * 2 * Math.PI;
+    A.push([x, cy + amp * Math.sin(ph)]); B.push([x, cy - amp * Math.sin(ph)]);
+    if (k % 3 === 1) R.push([x, cy + amp * Math.sin(ph) * .86, cy - amp * Math.sin(ph) * .86]); }
+  const pd = P => 'M' + P.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+  return `<g transform="rotate(${rot} ${cx} ${cy})"><g class="rung">${R.map(q => `<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[2].toFixed(1)}"/>`).join('')}</g>
+    <path class="back" d="${pd(B)}" stroke-width="${w * .8}"/><path d="${pd(A)}" stroke-width="${w}"/></g>`;
+}
 const ORBK = {
-  rna: {c: 'rna', svg: '<circle cx="24" cy="24" r="15" fill="none" stroke-width="2"/><circle cx="21" cy="22" r="5.5" stroke-width="1.8"/><circle cx="21" cy="22" r="1.8" stroke="none"/><ellipse cx="30.5" cy="29" rx="3.2" ry="1.8" fill="none" stroke-width="1.6" transform="rotate(-25 30.5 29)"/><circle cx="29" cy="17" r="1.3" stroke="none"/><circle cx="16" cy="31" r="1.1" stroke="none"/><circle cx="33" cy="22" r=".9" stroke="none"/>'},
-  epi: {c: 'epi', svg: '<path d="M17 8c0 8 14 8 14 16s-14 8-14 16" fill="none" stroke-width="2.2"/><path d="M31 8c0 8-14 8-14 16s14 8 14 16" fill="none" stroke-width="2.2" opacity=".75"/><path d="M19 12.5h10M21.5 17h5M21.5 31h5M19 35.5h10M18.5 24h11" stroke-width="1.6" opacity=".7"/>'},
-  dna: {c: 'dna', svg: '<path d="M24 24 13 15M24 24l12-7M24 24l-2 13M24 24l11 9M13 15l-1 12M36 17l1 11" stroke-width="1.6" opacity=".8"/><circle cx="24" cy="24" r="4.2" stroke="none"/><circle cx="13" cy="15" r="3" stroke="none"/><circle cx="36" cy="17" r="3.2" stroke="none"/><circle cx="22" cy="37" r="2.8" stroke="none"/><circle cx="35" cy="33" r="2.4" stroke="none"/><circle cx="12" cy="27" r="2.2" stroke="none"/><circle cx="37" cy="28" r="1.7" stroke="none"/>'},
+  rna: {c: 'rna', svg: `<circle cx="50" cy="51" r="25" class="mem"/><circle cx="50" cy="51" r="25" class="fill1"/>
+    <path class="er" d="M33 58c4-3 8 3 12 0s8 3 12 0M36 64c4-3 8 3 12 0s7 3 10 0"/>
+    <circle cx="46" cy="45" r="10.5" class="nuc"/><circle cx="48" cy="43" r="3.4" class="dot"/>
+    <ellipse cx="62" cy="57" rx="5" ry="2.6" class="org" transform="rotate(-28 62 57)"/><ellipse cx="34" cy="49" rx="3.6" ry="2" class="org" transform="rotate(40 34 49)"/>
+    <circle cx="61" cy="41" r="2" class="dot"/><circle cx="56" cy="66" r="1.6" class="dot"/><circle cx="39" cy="38" r="1.3" class="dot"/>
+    <g class="mini"><circle cx="21" cy="30" r="6" class="mem"/><circle cx="20" cy="29" r="2.2" class="dot"/><circle cx="80" cy="72" r="5" class="mem"/><circle cx="81" cy="71" r="1.8" class="dot"/></g>`},
+  epi: {c: 'epi', svg: orbHelix(50, 50, 76, 11, 2.1, -38, 2.6) + `<g class="mini"><circle cx="24" cy="70" r="3" class="dot"/><circle cx="76" cy="28" r="2.4" class="dot"/><circle cx="70" cy="74" r="1.6" class="dot"/></g>`},
+  dna: {c: 'dna', svg: `<g class="net"><path d="M50 50 30 36M50 50l22-10M50 50l-6 24M50 50l20 18M30 36l-4 22M72 40l4 20M44 74l26-6M30 36l12-14M72 40l-6-16"/></g>
+    <circle cx="50" cy="50" r="7" class="node big"/><circle cx="30" cy="36" r="4.6" class="node"/><circle cx="72" cy="40" r="5" class="node"/><circle cx="44" cy="74" r="4.2" class="node"/>
+    <circle cx="70" cy="68" r="3.6" class="node"/><circle cx="26" cy="58" r="3.2" class="node"/><circle cx="76" cy="60" r="2.6" class="node"/><circle cx="42" cy="22" r="2.8" class="node"/><circle cx="66" cy="24" r="2.4" class="node"/>
+    <g class="mini">${orbHelix(50, 50, 30, 4, 1.4, 52, 1.3)}</g>`},
 };
+// 구슬 안에서 반짝이는 작은 입자 (데이터 ID로 자리를 정해 매번 같게 보임)
+function orbSparks(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  return Array.from({length: 9}, () => { const a = rnd() * 6.283, r = 12 + rnd() * 30;
+    return `<i class="osp" style="left:${(50 + r * Math.cos(a)).toFixed(0)}%;top:${(50 + r * Math.sin(a)).toFixed(0)}%;--s:${(1.5 + rnd() * 2.5).toFixed(1)}px;--d:${(rnd() * 4).toFixed(1)}s"></i>`; }).join(''); }
 const orbKind = e => { const t = axset(e, '5'); return t.some(c => ['5.4','5.5','5.6'].includes(c)) ? 'epi' : t.some(c => ['5.2','5.3','5.7'].includes(c)) ? 'rna' : 'dna'; };
 const josa = (w, a, b) => { const ch = w.charCodeAt(w.length - 1); return w + (ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 ? a : b); };
 // 범주 이름을 이어 붙여 1~2줄짜리 한글 설명을 만듦
@@ -158,7 +181,7 @@ function orbCard(d, r) {
   const tags = ['2', '3', '4', '5'].flatMap(a => axset(e, a)).slice(0, 4).map(c => `<span class="otag">#${DB.codes[c].replace(/\s+/g, '')}</span>`).join('');
   return `<div class="orbcard o-${k.c}" data-go="${e.id}" tabindex="0" role="link" aria-label="${e.id} 데이터 카드로 이동">
     <div class="opills"><span class="opill score">연관성 ${r.score}점</span>${r.kinds.map(x => `<span class="opill ${x}">${RK[x]}</span>`).join('')}</div>
-    <div class="orb" aria-hidden="true"><span class="orbglow"></span><svg viewBox="0 0 48 48">${k.svg}</svg><span class="orbshine"></span></div>
+    <div class="orbwrap" aria-hidden="true"><div class="orb"><i class="ocore"></i><svg viewBox="0 0 100 100" class="oart">${k.svg}</svg>${orbSparks(e.id)}<i class="ocaus"></i><i class="ospec"></i><i class="ospec2"></i></div><i class="oshadow"></i></div>
     <div class="oid">${e.id}${e.auto ? ' <span class="rauto">자동</span>' : ''}</div>
     <div class="otitle">${esc(e.title)}</div>
     <div class="osum">${esc(orbSummary(e))}</div>

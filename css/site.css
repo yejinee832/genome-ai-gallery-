@@ -671,3 +671,22 @@ table.ankv { width:100%; border-collapse:collapse; font-size:13px; } table.ankv 
 canvas.khelix { display:block; width:100%; pointer-events:none; }
 .kvin > canvas.khelix { max-width:980px; height:150px; margin:26px auto 0; }
 @media (max-width:900px) { .kvin > canvas.khelix { height:96px; margin-top:12px; } }
+/* 연관 데이터 표: 제목 칸을 넓히고 한국어 낱말이 중간에서 끊기지 않게 */
+.rt td { word-break:keep-all; overflow-wrap:break-word; }
+.rtrel .rdata { min-width:300px; width:46%; }
+.rtrel .rdata .mono { font-size:11.5px; color:var(--indigo); }
+.rtrel .rdata div { margin-top:2px; line-height:1.45; color:#1f2937; }
+.rtrel .rauto { font-size:10.5px; color:#92400e; background:#fef3c7; border-radius:6px; padding:0 5px; }
+.rtrel .rscore { white-space:nowrap; width:1%; }
+.rtrel td:nth-child(3) { white-space:nowrap; width:1%; }
+.rtrel .rsame { display:inline-block; font-size:11.5px; padding:1px 7px; margin:1px 4px 2px 0; border-radius:9px; background:#e8f5ec; color:#166534; border-bottom:0; white-space:nowrap; }
+.rtrel .rdiff { margin-top:3px; font-size:11.5px; color:#64748b; }
+.rtrel .rdiff .rlink { color:#64748b; }
+@media (max-width:640px) {
+  .rtrel thead { display:none; }
+  .rtrel, .rtrel tbody, .rtrel tr, .rtrel td { display:block; width:auto; }
+  .rtrel tr { border-top:1px solid var(--line); padding:6px 0; } .rtrel tr:first-child { border-top:0; }
+  .rtrel td { border-top:0; padding:3px 10px; background:transparent !important; }
+  .rtrel .rdata { min-width:0; width:auto; }
+  .rtrel .rscore, .rtrel td:nth-child(3) { display:inline-block; vertical-align:middle; width:auto; }
+}

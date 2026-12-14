@@ -83,11 +83,14 @@ function relPanel(d) {
     <div class="relrow"><b>반드시 같아야 할 축</b>${AX.map(a => `<label class="small"><input type="checkbox" class="rfa" value="${a}"${st.ax[a] ? ' checked' : ''}> ${DB.axes[a]}</label>`).join(' ')}</div>
     <div class="relrow"><b>이 데이터의 범주</b>${mine.map(c => rchip(c, st.code === c)).join('')}<span class="small">누르면 그 범주의 데이터 전체가 아래 표로 열림</span></div></div>`;
   h += `<div class="small" style="margin:6px 0">연관 데이터 ${all.length}개 중 조건에 맞는 <b>${rs.length}개</b>, 연관성 점수 높은 순으로 ${Math.min(st.n, rs.length)}개 보임 (<a class="tlink" href="#/method">점수 계산 방법</a>)</div>`;
-  h += rs.length ? `<div class="rwrap"><table class="rt"><thead><tr>${TH('ID')}${TH('데이터')}${TH('연관성')}${TH('추천 이유')}${AX.map(a => TH(DB.axes[a])).join('')}</tr></thead><tbody>` +
-    rs.slice(0, st.n).map(r => `<tr data-go="${r.e.id}"><td class="mono">${r.e.id}${r.e.auto ? '<br><span class="small" style="color:#92400e">자동</span>' : ''}</td><td>${esc(r.e.title)}</td><td data-v="${r.score}" style="white-space:nowrap">${rbar(r.score)}</td><td>${rwhy(r)}</td>${AX.map(a => `<td data-v="${r.m[a] ? 1 : 0}">${r.m[a] ? '<span class="ok">✓</span> ' : '<span class="no">–</span> '}${axset(r.e, a).map(c => `<span class="rlink" data-rcode="${c}">${DB.codes[c]}</span>`).join(', ')}</td>`).join('')}</tr>`).join('') +
+  // 표: 데이터(ID와 제목) | 연관성 | 추천 종류 | 같은 범주와 다른 범주. 같은 정보를 두 번 보여 주지 않음
+  const same = r => AX.filter(a => r.m[a]).flatMap(a => axset(r.e, a).filter(c => axset(d, a).includes(c))).map(c => `<span class="rlink rsame" data-rcode="${c}">${DB.codes[c]}</span>`).join('');
+  const diff = r => AX.filter(a => !r.m[a] && axset(r.e, a).length && axset(d, a).length).map(a => `${DB.axes[a]} ${axset(r.e, a).map(c => `<span class="rlink" data-rcode="${c}">${DB.codes[c]}</span>`).join(', ')}`).join(', ');
+  h += rs.length ? `<div class="rwrap"><table class="rt rtrel"><thead><tr>${TH('데이터')}${TH('연관성')}${TH('추천 종류')}<th>같은 범주</th></tr></thead><tbody>` +
+    rs.slice(0, st.n).map(r => `<tr data-go="${r.e.id}"><td class="rdata"><span class="mono">${r.e.id}</span>${r.e.auto ? ' <span class="rauto">자동</span>' : ''}<div>${esc(r.e.title)}</div></td><td data-v="${r.score}" class="rscore">${rbar(r.score)}</td><td data-v="${r.kinds.length}">${r.kinds.map(k => `<span class="rkind ${k}">${RK[k]}</span>`).join('') || '<span class="small">없음</span>'}</td><td>${same(r) || '<span class="small">없음</span>'}${diff(r) ? `<div class="rdiff">다름: ${diff(r)}</div>` : ''}</td></tr>`).join('') +
     `</tbody></table></div>${rs.length > st.n ? `<div style="text-align:center;margin-top:6px"><button class="reset rmore" style="width:auto;padding:5px 14px">더 보기 (${rs.length - st.n}개 남음)</button></div>` : ''}`
     : '<div class="small">조건에 맞는 연관 데이터가 없음. 점수 기준이나 추천 종류 조건을 줄여 보세요.</div>';
-  h += '<div class="small" style="margin-top:6px">✓ = 이 데이터셋과 같은 범주. 표 안의 범주 이름을 눌러도 그 범주 표가 아래에 열림. 행을 누르면 그 데이터 카드로 이동.</div>';
+  h += '<div class="small" style="margin-top:6px">같은 범주는 이 데이터셋과 겹치는 범주, "다름"은 겹치지 않는 범주. 범주 이름을 누르면 그 범주 표가 아래에 열림. 행을 누르면 그 데이터 카드로 이동.</div>';
   if (st.code) { const rows = DB.data.filter(e => e.codes.includes(st.code)).sort(byOrig);
     h += `<div class="relcode"><div class="relch"><b>${st.code} ${DB.codes[st.code]}</b> 범주의 데이터 전체 ${rows.length}개 <button class="reset rclose" style="width:auto;padding:3px 12px;margin-left:8px">닫기</button></div>${dataTable(rows)}</div>`; }
   return h;
